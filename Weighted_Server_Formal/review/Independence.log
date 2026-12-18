@@ -1,0 +1,6 @@
+Paper.theorem_1_1 uses PairBridge.splice21_cost and has no dependency in Paper.Alternating.
+Paper.one_policy uses Paper.theorem_1_1 and has no dependency in Paper.Alternating.
+Paper.theorem_1_2 uses Paper.Exact.theorem_1_2 and has no dependency in Paper.Alternating.
+Paper.one_heavy_policy uses Paper.theorem_1_2 and has no dependency in Paper.Alternating.
+Paper.theorem_1_3 uses Paper.theorem_1_3_rate and has no dependency in Paper.Alternating.
+Paper.policy_equivalence uses Paper.policy_rate and has no dependency in Paper.Alternating.

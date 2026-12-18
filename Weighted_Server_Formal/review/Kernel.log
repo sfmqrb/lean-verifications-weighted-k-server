@@ -105,4 +105,4 @@ Replayed Policies
 Replayed ProductSeparation
 Replayed WalkerThreshold
 Identical generated theorem declarations already replayed: 13.
-Kernel replay succeeded for 106 project modules and 2258 theorem declarations (including generated lemmas).
+Kernel replay succeeded for 106 project modules and 2265 theorem declarations (including generated lemmas).

@@ -1,40 +1,40 @@
-✔ [1385/1485] Built Cover
-✔ [1389/1485] Built Chains
-✔ [1394/1485] Built Phase
-✔ [1395/1485] Built SideExact
-ℹ [1396/1485] Built Weighted
+✔ [1384/1486] Built Cover
+✔ [1387/1486] Built Chains
+✔ [1391/1486] Built Phase
+✔ [1392/1486] Built SideExact
+ℹ [1393/1486] Built Weighted
 info: ././././Weighted.lean:603:0: 'WeightedSplice.weightedSplicing' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [1397/1486] Built Outer
-✔ [1398/1486] Built Bypass
-✔ [1399/1486] Built Constants
-✔ [1400/1486] Built Transfer
-✔ [1401/1486] Built IntegralFlow
-✔ [1403/1486] Built WalkerTransfer
-✔ [1404/1486] Built Flow
-✔ [1405/1487] Built Compression
-✔ [1406/1487] Built Circulation
-✔ [1408/1491] Built Gain
-✔ [1409/1491] Built Decompose
-✔ [1412/1491] Built Work
-✔ [1414/1506] Built Gates
-ℹ [1415/1506] Built Sharp
+✔ [1395/1486] Built Bypass
+✔ [1397/1486] Built Constants
+✔ [1399/1486] Built Outer
+✔ [1400/1486] Built IntegralFlow
+✔ [1402/1486] Built Flow
+✔ [1403/1487] Built Transfer
+✔ [1404/1491] Built WalkerTransfer
+✔ [1406/1492] Built Compression
+✔ [1409/1493] Built Circulation
+✔ [1412/1497] Built Gain
+✔ [1415/1498] Built Decompose
+✔ [1418/1498] Built Work
+ℹ [1421/1498] Built Sharp
 info: ././././Sharp.lean:417:0: 'Sharp.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
-✔ [1828/1916] Built Trace
-✔ [1829/1916] Built FlowLink
-✔ [1830/1916] Built WeightedReal
-✔ [1831/1916] Built PhaseHistory
+✔ [1422/1506] Built Gates
+✔ [1492/1609] Built Trace
+✔ [1536/1672] Built PhaseHistory
+✔ [1537/1672] Built FlowLink
+✔ [1831/1916] Built WeightedReal
 ✔ [1832/1916] Built Model
 ✔ [1833/1916] Built WeightedRoutes
 ✔ [1834/1916] Built Product
 ✔ [1835/1916] Built StarMetric
 ✔ [1836/1916] Built OnlineCombine
-✔ [1837/1916] Built OnlinePhase
-✔ [1838/1916] Built Journey
+✔ [1837/1916] Built Journey
+✔ [1838/1916] Built OnlinePhase
 ✔ [1839/1916] Built Servers
 ✔ [1840/1916] Built OnlineDoubling
 ✔ [1841/1916] Built RealWalkers
-✔ [1842/1916] Built LexJump
-✔ [1843/1916] Built Pools
+✔ [1842/1916] Built Pools
+✔ [1843/1916] Built LexJump
 ✔ [1844/1916] Built BypassModel
 ✔ [1845/1916] Built ProductSeparation
 ✔ [1846/1916] Built BasicServer
@@ -45,59 +45,59 @@ info: ././././Sharp.lean:417:0: 'Sharp.sharp' depends on axioms: [propext, Class
 ✔ [1851/1916] Built BitMerge
 ✔ [1852/1916] Built Orbit
 ✔ [1853/1916] Built HeavyBudget
-✔ [1854/1916] Built ProductFree
-✔ [1855/1916] Built Transform
+✔ [1854/1916] Built Transform
+✔ [1855/1916] Built ProductFree
 ✔ [1856/1916] Built RealSplice
-✔ [1857/1916] Built BypassTrace
-✔ [1858/1916] Built FlowCodes
+✔ [1857/1916] Built FlowCodes
+✔ [1858/1916] Built BypassTrace
 ✔ [1859/1916] Built Reduction
-✔ [1860/1916] Built PairBridge
-✔ [1861/1916] Built BypassCompare
-✔ [1862/1916] Built LexCompetitive
-✔ [1863/1916] Built FlowGroup
-✔ [1864/1916] Built Game
-✔ [1865/1916] Built SideDefs
-✔ [1866/1916] Built OuterBridge
-✔ [1867/1916] Built BypassFree
-✔ [1868/1916] Built LexEncode
-✔ [1869/1916] Built SharpCount
-✔ [1870/1916] Built FlowQuotient
-✔ [1871/1916] Built TargetBudget
-✔ [1872/1916] Built AnchorDefs
-✔ [1873/1916] Built SideBridge
-✔ [1874/1916] Built FlowSupport
-✔ [1875/1916] Built LexBalance
-✔ [1876/1916] Built FlowExact
+✔ [1860/1916] Built LexCompetitive
+✔ [1861/1916] Built FlowGroup
+✔ [1862/1916] Built PairBridge
+✔ [1863/1916] Built Game
+✔ [1864/1916] Built BypassCompare
+✔ [1865/1916] Built SharpCount
+✔ [1866/1916] Built FlowQuotient
+✔ [1867/1916] Built LexEncode
+✔ [1868/1916] Built SideDefs
+✔ [1869/1916] Built OuterBridge
+✔ [1870/1916] Built BypassFree
+✔ [1871/1916] Built AnchorDefs
+✔ [1872/1916] Built FlowSupport
+✔ [1873/1916] Built TargetBudget
+✔ [1874/1916] Built LexBalance
+✔ [1875/1916] Built FlowExact
+✔ [1876/1916] Built SideBridge
 ✔ [1877/1916] Built TwoCompetitive
-✔ [1878/1916] Built SideBudget
-✔ [1879/1916] Built OneHeavyStep
-✔ [1880/1916] Built ThreeResult
-✔ [1881/1916] Built BypassOnline
-✔ [1882/1916] Built Candidates
+✔ [1878/1916] Built OneHeavyStep
+✔ [1879/1916] Built SideBudget
+✔ [1880/1916] Built BypassOnline
+✔ [1881/1916] Built Candidates
+✔ [1882/1916] Built HeavyMain
 ✔ [1883/1916] Built RealWalker
-✔ [1884/1916] Built HeavyMain
-✔ [1885/1916] Built HeavyPair
-✔ [1886/1916] Built Shared
-✔ [1887/1916] Built BypassLex
-✔ [1888/1916] Built SharedExact
-✔ [1889/1916] Built MetricModel
-✔ [1890/1916] Built RealSharp
+✔ [1884/1916] Built ThreeResult
+✔ [1885/1916] Built BypassLex
+✔ [1886/1916] Built HeavyPair
+✔ [1887/1916] Built Shared
+✔ [1888/1916] Built MetricModel
+✔ [1889/1916] Built RealSharp
+✔ [1890/1916] Built SharedExact
 ✔ [1891/1916] Built Lazy
 ✔ [1892/1916] Built WalkerPaper
-✔ [1893/1916] Built Envelope
-✔ [1894/1916] Built Star
-✔ [1895/1916] Built ExactRate
+✔ [1893/1916] Built Star
+✔ [1894/1916] Built ExactRate
+✔ [1895/1916] Built Envelope
 ✔ [1896/1916] Built WalkerThreshold
-✔ [1897/1916] Built ExampleGap
-✔ [1898/1916] Built Alternating
-✔ [1899/1916] Built Budgets
+✔ [1897/1916] Built Alternating
+✔ [1898/1916] Built ExampleGap
+✔ [1899/1916] Built PaperRate
 ✔ [1900/1916] Built BypassStar
 ✔ [1901/1916] Built GapTiming
 ✔ [1902/1916] Built AnchorStream
-✔ [1903/1916] Built PaperRate
-✔ [1904/1916] Built AnchorTable
-✔ [1905/1916] Built AnchorOnline
-✔ [1906/1916] Built Uniform
+✔ [1903/1916] Built Budgets
+✔ [1904/1916] Built Uniform
+✔ [1905/1916] Built AnchorTable
+✔ [1906/1916] Built AnchorOnline
 ✔ [1907/1916] Built AnchorCompare
 ✔ [1908/1916] Built AnchorBound
 ✔ [1909/1916] Built AnchorReal
@@ -107,7 +107,7 @@ info: ././././Sharp.lean:417:0: 'Sharp.sharp' depends on axioms: [propext, Class
 ✔ [1913/1916] Built Expanded
 ✔ [1914/1916] Built Policies
 ℹ [1915/1916] Built Verify
-info: ././././Verify.lean:17:0: Checked 2271 theorem declarations across 106 modules, including generated lemmas. Axioms: [propext,
+info: ././././Verify.lean:17:0: Checked 2278 theorem declarations across 106 modules, including generated lemmas. Axioms: [propext,
  Quot.sound,
  Classical.choice]
 info: ././././Verify.lean:37:0: 'Paper.theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -117,31 +117,34 @@ info: ././././Verify.lean:40:0: 'Paper.Exact.theorem_1_2' depends on axioms: [pr
 info: ././././Verify.lean:41:0: 'Paper.theorem_1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: ././././Verify.lean:42:0: 'Paper.theorem_1_3_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: ././././Verify.lean:43:0: 'Paper.Alternating.two_routes' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:44:0: 'Paper.ExampleGap.four_requests' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:45:0: 'Paper.theorem_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:46:0: 'Paper.proposition_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:47:0: 'Paper.sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:48:0: 'Online.LexBalance.theorem_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:49:0: 'Online.Star.theorem_5_4' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:50:0: 'Online.Star.theorem_5_4_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:51:0: 'Online.By.Lex.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:52:0: 'Online.LexBalance.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:53:0: 'Paper.Exact.log_bound_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:54:0: 'FlowGroup.exact_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:55:0: 'HeavyServer.disconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:56:0: 'RealSplice.splice21' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:57:0: 'PairBridge.Anchor.Env.star_policy' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:58:0: 'ServerCover.Travel.SideExact.side_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:59:0: 'Online.Star.early_service' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:60:0: 'Online.Star.gap_timing' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:61:0: 'Paper.proposition_6_2' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:62:0: 'Paper.theorem_6_5' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:63:0: 'Paper.one_policy' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:64:0: 'Paper.one_heavy_policy' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:65:0: 'Paper.policy_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:66:0: 'Paper.policy_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:67:0: 'Online.LexJump.jump_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:68:0: 'Online.LexJump.jump_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:69:0: 'Online.LexJump.remark_2_3' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: ././././Verify.lean:70:0: 'Online.LexJump.run_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:44:0: 'Paper.Alternating.alternating_opt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:45:0: 'Paper.Alternating.no_common_first_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:46:0: 'Paper.Alternating.colocated_opt' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:47:0: 'Paper.ExampleGap.four_requests' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:48:0: 'Paper.theorem_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:49:0: 'Paper.proposition_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:50:0: 'Paper.sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:51:0: 'Online.LexBalance.theorem_5_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:52:0: 'Online.Star.theorem_5_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:53:0: 'Online.Star.theorem_5_4_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:54:0: 'Online.By.Lex.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:55:0: 'Online.LexBalance.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:56:0: 'Paper.Exact.log_bound_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:57:0: 'FlowGroup.exact_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:58:0: 'HeavyServer.disconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:59:0: 'RealSplice.splice21' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:60:0: 'PairBridge.Anchor.Env.star_policy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:61:0: 'ServerCover.Travel.SideExact.side_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:62:0: 'Online.Star.early_service' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:63:0: 'Online.Star.gap_timing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:64:0: 'Paper.proposition_6_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:65:0: 'Paper.theorem_6_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:66:0: 'Paper.one_policy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:67:0: 'Paper.one_heavy_policy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:68:0: 'Paper.policy_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:69:0: 'Paper.policy_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:70:0: 'Online.LexJump.jump_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:71:0: 'Online.LexJump.jump_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:72:0: 'Online.LexJump.remark_2_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Verify.lean:73:0: 'Online.LexJump.run_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 Build completed successfully.

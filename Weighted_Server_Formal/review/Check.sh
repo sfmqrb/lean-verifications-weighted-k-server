@@ -13,4 +13,5 @@ lake build
 lake env lean -DwarningAsError=true Verify.lean
 lake env lean -DwarningAsError=true review/Statements.lean
 lake env lean -DwarningAsError=true review/Alignment.lean
+lake env lean -DwarningAsError=true review/Independence.lean
 lake env lean --run review/Replay.lean

@@ -1,6 +1,6 @@
 # Checking the revised manuscript against Lean
 
-The revision preserves all numbered mathematical statements and all displayed equations of the previous 13-page version. The current paper is 15 pages. The opening examples and the proof overview explain the roles of the two free-start costs.
+The 15-page paper uses three pairwise unit-distant points in the opening example. The light starts at a and the heavy at c. The proofs of the three main results are unchanged. The statement of Proposition 4.2 spells out that the four points may vary with the weight.
 
 ## Assumptions checked in the source review
 
@@ -13,7 +13,7 @@ The revision preserves all numbered mathematical statements and all displayed eq
 | Theorem 1.3 | Both constants must be uniform on the fixed family. The reduction turns a policy satisfying (1.1) into a competitive one. Existence of such an input policy for all weights and all k is an open question. |
 | Section 2 | Equality is on the dependent side. The potential gain is measured over an entire phase ending in a refusal. Doubling uses attained ordinary optima on admissible segments. |
 | Section 3 | The lightest weight is positive and minimal, including when equal weights occur. Relabelling acts freely on assignment permutations. Relocating light servers to future first requests constructs an offline comparison route only. |
-| Section 4 | The number of misses is bounded separately at each request. The upper bound needs strictly fewer than one eighth. The lower bound at equality varies V and rules out a uniform constant. |
+| Section 4 | The number of misses is bounded separately at each request. The upper bound needs strictly fewer than one eighth. The lower bound at equality varies both V and the four-point subset of the line. It rules out a constant uniform over both. |
 | Sections 5 and 6 | The reset reveals no leaf price. The projected policies start at the projected initial states. The ordering of candidates agrees with the formal choices. A gap may be partial, and the bit timing comparison includes a final gap with no reset. |
 
 ## Scope

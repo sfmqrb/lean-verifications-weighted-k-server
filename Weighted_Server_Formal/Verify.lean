@@ -41,6 +41,9 @@ run_cmd do
 #print axioms Paper.theorem_1_3
 #print axioms Paper.theorem_1_3_rate
 #print axioms Paper.Alternating.two_routes
+#print axioms Paper.Alternating.alternating_opt
+#print axioms Paper.Alternating.no_common_first_move
+#print axioms Paper.Alternating.colocated_opt
 #print axioms Paper.ExampleGap.four_requests
 #print axioms Paper.theorem_4_1
 #print axioms Paper.proposition_4_2

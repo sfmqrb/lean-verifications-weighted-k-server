@@ -17,6 +17,9 @@ sh review/Check.sh   # takes a few minutes
 The script checks the file hashes, fetches the Mathlib cache and builds every module with warnings
 treated as errors. It then rejects any `sorry` and any axiom other than `propext`, `Classical.choice`
 and `Quot.sound` in the whole project, prints the main statements (compare them with
-`review/Statements.txt`), checks that the key lemmas feed the main theorems, and replays every
-declaration through the Lean kernel. The last line should read "Kernel replay succeeded for 106
-project modules and 2258 theorem declarations (including generated lemmas)."
+`review/Statements.txt`), checks that the key lemmas feed the main theorems and that none of them depends on the opening
+example, and replays every declaration through the Lean kernel. The last line should read "Kernel
+replay succeeded for 106 project modules and 2265 theorem declarations (including generated lemmas)."
+
+Optional exact spot checks need only Python 3: `python3 review/SpotChecks.py` (compare with
+`review/SpotChecks.txt`).

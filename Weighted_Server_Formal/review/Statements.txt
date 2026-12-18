@@ -524,15 +524,29 @@ def Paper.WalkerOpt : {X : Type} → [inst : MetricSpace X] → ℝ → List X �
 fun {X} [MetricSpace X] V rs P =>
   (∃ cs, List.Forall₂ Online.serves rs cs ∧ Paper.walkerCost V cs = P) ∧
     ∀ (cs : List (Bool → X)), List.Forall₂ Online.serves rs cs → P ≤ Paper.walkerCost V cs
-Paper.Alternating.two_routes {X : Type} [MetricSpace X] (a b : X) (hab : dist a b = 1) (W : ℝ) (_hW : 1 < W) (n : ℕ) :
+Paper.Alternating.two_routes {X : Type} [MetricSpace X] (a b c : X) (hab : dist a b = 1) (_hac : dist a c = 1)
+  (hbc : dist b c = 1) (W : ℝ) (_hW : 1 < W) (n : ℕ) :
   let rs := Paper.Alternating.requests a b (n + 1);
-  let light := List.map (fun r => PairBridge.tuple r a) rs;
+  let light := List.map (fun r => PairBridge.tuple r c) rs;
   let heavy := List.replicate (n + 1) (PairBridge.tuple a b);
   let d := Online.weighted (PairBridge.tuple 1 W) dist;
   rs.length = n + 1 ∧
     List.Forall₂ Online.serves rs light ∧
-      Online.walk d (PairBridge.tuple a a) light = ↑n + 1 ∧
-        List.Forall₂ Online.serves rs heavy ∧ Online.walk d (PairBridge.tuple a a) heavy = W
+      Online.walk d (PairBridge.tuple a c) light = ↑n + 1 ∧
+        List.Forall₂ Online.serves rs heavy ∧ Online.walk d (PairBridge.tuple a c) heavy = W
+Paper.Alternating.alternating_opt {X : Type} [MetricSpace X] (a b c : X) (hab : dist a b = 1) (hac : dist a c = 1)
+  (hbc : dist b c = 1) (W : ℝ) (hW : 1 < W) (n : ℕ) :
+  Phase.Opt (Online.weighted (PairBridge.tuple 1 W) dist) (PairBridge.tuple a c)
+    (List.map Online.serves (Paper.Alternating.requests a b (n + 1))) (min (↑n + 1) W)
+Paper.Alternating.no_common_first_move {X : Type} [MetricSpace X] (a b c : X) (hab : dist a b = 1) (hac : dist a c = 1)
+  (hbc : dist b c = 1) (W : ℝ) (hW : 1 < W) (n : ℕ) (long : W < ↑n + 1) (p : PairBridge.Pair X)
+  (ps : List (PairBridge.Pair X))
+  (legal : List.Forall₂ Online.serves (Paper.Alternating.requests a b (n + 1)) (p :: ps))
+  (budget : Online.walk (Online.weighted (PairBridge.tuple 1 W) dist) (PairBridge.tuple a c) (p :: ps) ≤ W) :
+  1 < Online.weighted (PairBridge.tuple 1 W) dist (PairBridge.tuple a c) p
+Paper.Alternating.colocated_opt {X : Type} [MetricSpace X] (a b : X) (hab : dist a b = 1) (W : ℝ) (hW : 1 < W) (n : ℕ) :
+  Phase.Opt (Online.weighted (PairBridge.tuple 1 W) dist) (PairBridge.tuple a a)
+    (List.map Online.serves (Paper.Alternating.requests a b (n + 1))) 1
 Paper.ExampleGap.four_requests (V : ℝ) (hv : 1 ≤ V) :
   Online.FL dist 2 [0, 1, V + 2, V + 3] 2 ∧ Paper.WalkerOpt V [0, 1, V + 2, V + 3] (V + 1)
 Paper.theorem_4_1 {X : Type} [MetricSpace X] {M : ℕ} (m : 1 ≤ M) (V : ℝ) (hv : 1 ≤ V)

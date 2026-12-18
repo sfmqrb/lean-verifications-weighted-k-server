@@ -100,6 +100,9 @@ import Verify
 #print Paper.walkerCost
 #print Paper.WalkerOpt
 #check Paper.Alternating.two_routes
+#check Paper.Alternating.alternating_opt
+#check Paper.Alternating.no_common_first_move
+#check Paper.Alternating.colocated_opt
 #check Paper.ExampleGap.four_requests
 #check Paper.theorem_4_1
 #check Paper.proposition_4_2
