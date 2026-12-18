@@ -1,0 +1,876 @@
+Paper.theorem_1_1 :
+  ∃ R,
+    1 ≤ R ∧
+      R < 2 ^ 102 ∧
+        ∀ (X : Type) [inst : MetricSpace X] (w v u : ℝ),
+          0 < w →
+            w ≤ v →
+              v ≤ u →
+                Online.Strict
+                  (fun x y =>
+                    w * dist (x ServerCover.Label.L) (y ServerCover.Label.L) +
+                        v * dist (x ServerCover.Label.H2) (y ServerCover.Label.H2) +
+                      u * dist (x ServerCover.Label.H3) (y ServerCover.Label.H3))
+                  (fun r x => ∃ i, x i = r) R
+Paper.theorem_1_2 (k : ℕ) (hk : 1 ≤ k) :
+  ∃ R,
+    1 ≤ R ∧
+      Real.logb 2 R ≤ ↑k ^ 2 / 2 + 4 * ↑k * Real.logb 2 (↑k + 1) + 14 * ↑k ∧
+        ∀ (X : Type) [inst : MetricSpace X] (w : Fin k → ℝ) (h : Fin k),
+          ((∀ (i : Fin k), 1 ≤ w i) →
+              (∀ (i : Fin k), i ≠ h → w i = 1) → Online.Strict (Online.weighted w dist) Online.serves R) ∧
+            ∀ (p ψ : ℝ),
+              0 < p →
+                1 ≤ ψ →
+                  (∀ (i : Fin k), p ≤ w i) →
+                    (∀ (i : Fin k), i ≠ h → w i ≤ ψ * p) → Online.Strict (Online.weighted w dist) Online.serves (ψ * R)
+Paper.theorem_1_3 {k : ℕ} (hk : 2 ≤ k) (F : Paper.Family k) :
+  (∃ R, 1 ≤ R ∧ Paper.Uniform F R) ↔ ∃ c, 1 ≤ c ∧ Paper.UniformStartup F c
+Paper.theorem_1_3_rate {k : ℕ} (hk : 2 ≤ k) (F : Paper.Family k) {c : ℝ} (hc : 1 ≤ c)
+  (start : Paper.UniformStartup F c) : Paper.Uniform F (Online.RSS c (k.factorial + 1))
+def Paper.ratio : ℝ :=
+Online.RSS (8 * 4013165482013305800) 21
+def Online.RSS : ℝ → ℕ → ℝ :=
+fun c m => 25 * (↑m + 1) ^ 2 * (2 * (↑m + 1) / (↑m - 1)) ^ (m - 1) * (2 + 5 / 4 * c)
+inductive ServerCover.Label : Type
+number of parameters: 0
+constructors:
+ServerCover.Label.L : ServerCover.Label
+ServerCover.Label.H2 : ServerCover.Label
+ServerCover.Label.H3 : ServerCover.Label
+@[reducible] def Online.Strategy : Type → Type → Type :=
+fun R S => List R → S
+def Online.Valid : {S R : Type} → (R → S → Prop) → (List R → Prop) → S → Online.Strategy R S → Prop :=
+fun {S R} hit ok O A => A [] = O ∧ ∀ (rs : List R) (r : R), ok (rs ++ [r]) → hit r (A (rs ++ [r]))
+def Online.serves : {I X : Type} → X → (I → X) → Prop :=
+fun {I X} r x => ∃ i, x i = r
+def Online.weighted : {I X : Type} → [inst : Fintype I] → (I → ℝ) → (X → X → ℝ) → (I → X) → (I → X) → ℝ :=
+fun {I X} [Fintype I] w D x y => ∑ i, w i * D (x i) (y i)
+def Online.walk : {S : Type} → (S → S → ℝ) → S → List S → ℝ :=
+fun {S} d O x =>
+  List.brecOn (motive := fun x => S → ℝ) x
+    (fun x f O =>
+      (match (motive := (x : List S) → List.below (motive := fun x => S → ℝ) x → ℝ) x with
+        | [] => fun x => 0
+        | x :: xs => fun x_1 => d O x + x_1.1 x)
+        f)
+    O
+def Online.responses : {S R : Type} → Online.Strategy R S → List R → List S :=
+fun {S R} A xs => List.map (fun i => A (List.take (i + 1) xs)) (List.range xs.length)
+def Online.costRev : {S R : Type} → (S → S → ℝ) → Online.Strategy R S → List R → ℝ :=
+fun {S R} d A x =>
+  List.brecOn x fun x f =>
+    (match (motive := (x : List R) → List.below x → ℝ) x with
+      | [] => fun x => 0
+      | r :: rs => fun x => x.1 + d (A rs.reverse) (A (rs.reverse ++ [r])))
+      f
+def Online.cost : {S R : Type} → (S → S → ℝ) → Online.Strategy R S → List R → ℝ :=
+fun {S R} d A rs => Online.costRev d A rs.reverse
+def Online.Strict : {S R : Type} → (S → S → ℝ) → (R → S → Prop) → ℝ → Prop :=
+fun {S R} d hit C =>
+  ∀ (O : S),
+    ∃ A,
+      Online.Valid hit (fun x => True) O A ∧
+        ∀ (rs : List R) (cs : List S), List.Forall₂ hit rs cs → Online.cost d A rs ≤ C * Online.walk d O cs
+def Online.LightBound : {I X : Type} → [inst : Fintype I] → (I → ℝ) → (X → X → ℝ) → ℝ → ℝ → Prop :=
+fun {I X} [Fintype I] w D w₀ c =>
+  ∀ (O : I → X),
+    ∃ A,
+      Online.Valid Online.serves (fun x => True) O A ∧
+        ∀ (rs : List X) (cs : List (I → X)) (F : Fin (Fintype.card I - 1) → X)
+          (fs : List (Fin (Fintype.card I - 1) → X)),
+          List.Forall₂ Online.serves rs cs →
+            List.Forall₂ Online.serves rs fs →
+              Online.cost (Online.weighted w D) A rs ≤
+                c * (Online.walk (Online.weighted w D) O cs + w₀ * Online.walk (Online.weighted (fun x => 1) D) F fs)
+@[reducible] def Paper.Family : ℕ → Type 1 :=
+fun k => (X : Type) → (X → X → ℝ) → (Fin k → ℝ) → Prop
+def Paper.Uniform : {k : ℕ} → Paper.Family k → ℝ → Prop :=
+fun {k} F R =>
+  ∀ (X : Type) [inst : MetricSpace X] (w : Fin k → ℝ),
+    F X dist w → (∀ (i : Fin k), 0 < w i) → Online.Strict (Online.weighted w dist) Online.serves R
+def Paper.UniformStartup : {k : ℕ} → Paper.Family k → ℝ → Prop :=
+fun {k} F c =>
+  ∀ (X : Type) [inst : MetricSpace X] (w : Fin k → ℝ),
+    F X dist w → (∀ (i : Fin k), 0 < w i) → ∀ (i : Fin k), (∀ (j : Fin k), w i ≤ w j) → Online.LightBound w dist (w i) c
+Online.cost_responses {S R : Type} (d : S → S → ℝ) (A : Online.Strategy R S) (xs : List R) :
+  Online.cost d A xs = Online.walk d (A []) (Online.responses A xs)
+Online.responses_serve {S R : Type} {hit : R → S → Prop} {O : S} {A : Online.Strategy R S}
+  (valid : Online.Valid hit (fun x => True) O A) (xs : List R) : List.Forall₂ hit xs (Online.responses A xs)
+Online.opt_iff_route {S R : Type} {d : S → S → ℝ} {hit : R → S → Prop} {O : S} {rs : List R} {t : ℝ}
+  (m : Phase.DistLaws d) :
+  Phase.Opt d O (List.map hit rs) t ↔
+    (∃ cs, List.Forall₂ hit rs cs ∧ Online.walk d O cs = t) ∧
+      ∀ (cs : List S), List.Forall₂ hit rs cs → t ≤ Online.walk d O cs
+Online.free_iff_route {S R : Type} {d : S → S → ℝ} {hit : R → S → Prop} {rs : List R} {t : ℝ} (m : Phase.DistLaws d) :
+  Online.freeCost d hit rs t ↔
+    (∃ x cs, List.Forall₂ hit rs cs ∧ Online.walk d x cs = t) ∧
+      ∀ (x : S) (cs : List S), List.Forall₂ hit rs cs → t ≤ Online.walk d x cs
+Online.strict_iff {S R : Type} {d : S → S → ℝ} {hit : R → S → Prop} {C : ℝ} (m : Phase.DistLaws d)
+  (reg : Online.Regular d hit fun x => True) (hc : 0 ≤ C) :
+  Online.Strict d hit C ↔ Online.Competitive d hit (fun x => True) C
+Online.light_iff {I X : Type} [Fintype I] {w : I → ℝ} {D : X → X → ℝ} {w₀ c : ℝ} (m : Phase.DistLaws D)
+  (many : 2 ≤ Fintype.card I) (pos : ∀ (i : I), 0 ≤ w i) (low : 0 ≤ w₀) (hc : 0 ≤ c) :
+  Online.LightBound w D w₀ c ↔ Online.LightStartup w D w₀ c
+Online.strict_lazy {I : Type} [Fintype I] {Y : Type} {D : Y → Y → ℝ} (m : Phase.DistLaws D) {w : I → ℝ}
+  (pos : ∀ (i : I), 0 ≤ w i) {C : ℝ} (h : Online.Strict (Online.weighted w D) Online.serves C) (O : I → Y) :
+  ∃ A,
+    Online.Valid Online.serves (fun x => True) O A ∧
+      (∀ (rs : List Y) (r : Y), ∃ i, A (rs ++ [r]) i = r ∧ ∀ (j : I), j ≠ i → A (rs ++ [r]) j = A rs j) ∧
+        (∀ (rs : List Y) (i : I), A rs i = O i ∨ A rs i ∈ rs) ∧
+          ∀ (rs : List Y) (cs : List (I → Y)),
+            List.Forall₂ Online.serves rs cs →
+              Online.cost (Online.weighted w D) A rs ≤ C * Online.walk (Online.weighted w D) O cs
+Paper.prefix_bound (X : Type) [MetricSpace X] (w v u : ℝ) (hw : 0 < w) (wv : w ≤ v) (vu : v ≤ u)
+  (O : ServerCover.Label → X) :
+  let d := fun x y =>
+    w * dist (x ServerCover.Label.L) (y ServerCover.Label.L) +
+        v * dist (x ServerCover.Label.H2) (y ServerCover.Label.H2) +
+      u * dist (x ServerCover.Label.H3) (y ServerCover.Label.H3);
+  ∃ A,
+    A [] = O ∧
+      ∀ (rs : List X),
+        List.Forall₂ (fun r x => ∃ i, x i = r) rs
+            (List.map (fun t => A (List.take (t + 1) rs)) (List.range rs.length)) ∧
+          ∀ (cs : List (ServerCover.Label → X)),
+            List.Forall₂ (fun r x => ∃ i, x i = r) rs cs →
+              Online.walk d O (List.map (fun t => A (List.take (t + 1) rs)) (List.range rs.length)) ≤
+                Paper.ratio * Online.walk d O cs
+Paper.one_heavy_prefix (k : ℕ) (hk : 1 ≤ k) :
+  ∃ R,
+    1 ≤ R ∧
+      Real.logb 2 R ≤ ↑k ^ 2 / 2 + 4 * ↑k * Real.logb 2 (↑k + 1) + 14 * ↑k ∧
+        ∀ (X : Type) [inst : MetricSpace X] (W : ℝ),
+          1 ≤ W →
+            ∀ (h : Fin k) (O : Fin k → X),
+              ∃ A,
+                A [] = O ∧
+                  (∀ (t : List X) (x : X), ∃ i, A (t ++ [x]) i = x) ∧
+                    ∀ (t : List X) (cs : List (Fin k → X)),
+                      List.Forall₂ (fun x y => ∃ i, y i = x) t cs →
+                        let d := fun x y => ∑ i, (if i = h then W else 1) * dist (x i) (y i);
+                        Online.walk d O (List.map (fun i => A (List.take (i + 1) t)) (List.range t.length)) ≤
+                          R * Online.walk d O cs
+Paper.one_policy :
+  ∃ R A,
+    1 ≤ R ∧
+      R < 2 ^ 102 ∧
+        ∀ (X : Type) (m : MetricSpace X) (w v u : ℝ),
+          0 < w →
+            w ≤ v →
+              v ≤ u →
+                ∀ (O : ServerCover.Label → X),
+                  let B := A X m w v u O;
+                  let d := fun x y =>
+                    w * dist (x ServerCover.Label.L) (y ServerCover.Label.L) +
+                        v * dist (x ServerCover.Label.H2) (y ServerCover.Label.H2) +
+                      u * dist (x ServerCover.Label.H3) (y ServerCover.Label.H3);
+                  B [] = O ∧
+                    ∀ (rs : List X),
+                      let play := List.map (fun i => B (List.take (i + 1) rs)) (List.range rs.length);
+                      List.Forall₂ (fun r x => ∃ i, x i = r) rs play ∧
+                        ∀ (cs : List (ServerCover.Label → X)),
+                          List.Forall₂ (fun r x => ∃ i, x i = r) rs cs → Online.walk d O play ≤ R * Online.walk d O cs
+@[reducible] def Paper.Policy : ℕ → Type 1 :=
+fun k => (X : Type) → MetricSpace X → (Fin k → ℝ) → (Fin k → X) → List X → Fin k → X
+def Paper.StrictPolicy : {k : ℕ} → Paper.Family k → ℝ → Paper.Policy k → Prop :=
+fun {k} F R A =>
+  ∀ (X : Type) (m : MetricSpace X) (w : Fin k → ℝ),
+    F X dist w →
+      (∀ (i : Fin k), 0 < w i) →
+        ∀ (O : Fin k → X),
+          let B := A X m w O;
+          B [] = O ∧
+            ∀ (rs : List X),
+              List.Forall₂ Online.serves rs (Online.responses B rs) ∧
+                ∀ (cs : List (Fin k → X)),
+                  List.Forall₂ Online.serves rs cs →
+                    Online.walk (Online.weighted w dist) O (Online.responses B rs) ≤
+                      R * Online.walk (Online.weighted w dist) O cs
+def Paper.StartupPolicy : {k : ℕ} → Paper.Family k → ℝ → Paper.Policy k → Prop :=
+fun {k} F c A =>
+  ∀ (X : Type) (m : MetricSpace X) (w : Fin k → ℝ),
+    F X dist w →
+      (∀ (i : Fin k), 0 < w i) →
+        ∀ (O : Fin k → X),
+          let B := A X m w O;
+          B [] = O ∧
+            ∀ (rs : List X),
+              List.Forall₂ Online.serves rs (Online.responses B rs) ∧
+                ∀ (cs : List (Fin k → X)),
+                  List.Forall₂ Online.serves rs cs →
+                    ∀ (i : Fin k),
+                      (∀ (j : Fin k), w i ≤ w j) →
+                        ∀ (z : Fin (k - 1) → X) (zs : List (Fin (k - 1) → X)),
+                          List.Forall₂ Online.serves rs zs →
+                            Online.walk (Online.weighted w dist) O (Online.responses B rs) ≤
+                              c *
+                                (Online.walk (Online.weighted w dist) O cs +
+                                  w i * Online.walk (Online.weighted (fun x => 1) dist) z zs)
+Paper.one_heavy_policy (k : ℕ) (hk : 1 ≤ k) :
+  ∃ R,
+    1 ≤ R ∧
+      Real.logb 2 R ≤ ↑k ^ 2 / 2 + 4 * ↑k * Real.logb 2 (↑k + 1) + 14 * ↑k ∧
+        ∀ (ψ : ℝ),
+          1 ≤ ψ →
+            ∃ A,
+              Paper.StrictPolicy
+                (fun x x w => ∃ h p, 0 < p ∧ (∀ (i : Fin k), p ≤ w i) ∧ ∀ (i : Fin k), i ≠ h → w i ≤ ψ * p) (ψ * R) A
+Paper.policy_rate {k : ℕ} (hk : 2 ≤ k) (F : Paper.Family k) {c : ℝ} (hc : 1 ≤ c) {A : Paper.Policy k}
+  (start : Paper.StartupPolicy F c A) : ∃ B, Paper.StrictPolicy F (Online.RSS c (k.factorial + 1)) B
+Paper.policy_equivalence {k : ℕ} (hk : 2 ≤ k) (F : Paper.Family k) :
+  (∃ R, 1 ≤ R ∧ ∃ A, Paper.StrictPolicy F R A) ↔ ∃ c, 1 ≤ c ∧ ∃ A, Paper.StartupPolicy F c A
+def Phase.Independent : {C S : Type} → [inst : Phase.Cost C] → (S → S → C) → (S → C) → (ℕ → S) → ℕ → Prop :=
+fun {C S} [Phase.Cost C] d w x m => ∀ (p q : ℕ), p < m → q < m → p ≠ q → ¬d (x p) (x q) ≤ w (x p) + w (x q)
+def Online.Regular : {S R : Type} → (S → S → ℝ) → (R → S → Prop) → (List R → Prop) → Prop :=
+fun {S R} d hit ok =>
+  ∀ (O : S) (rs : List R),
+    ok rs →
+      (∃ p, Phase.Opt d O (List.map hit rs) p) ∧
+        (∃ w, Phase.FreeWork d (List.map hit rs) w) ∧
+          ∃ f,
+            Phase.Work d O (List.map hit rs) f ∧
+              ∃ s n, Phase.Supports f d s n ∧ ∀ i < n, ∀ (u : List R) (r : R), rs = u ++ [r] → hit r (s i)
+def Online.Startup : {S R : Type} → (S → S → ℝ) → (R → S → Prop) → (List R → Prop) → ℝ → ℕ → Prop :=
+fun {S R} d hit ok c m =>
+  ∀ (O : S),
+    ∃ A,
+      Online.Valid hit ok O A ∧
+        ∀ (rs : List R),
+          ok rs →
+            ∀ (P : ℝ) (w : S → ℝ),
+              Phase.Opt d O (List.map hit rs) P →
+                Phase.FreeWork d (List.map hit rs) w →
+                  ∀ (v : ℕ → S),
+                    Phase.Independent d w v m → Online.cost d A rs ≤ c * (P + Phase.sum (fun i => w (v i)) m)
+Online.product_regular {R I : Type} [Fintype I] {X : I → Type} {d : (i : I) → X i → X i → ℝ}
+  (m : ∀ (i : I), Phase.DistLaws (d i)) {ok : List R → Prop} {U : R → (i : I) → List (X i)}
+  (named : ∀ (rs : List R), ok rs → ∀ r ∈ rs, ∃ i y, y ∈ U r i) :
+  Online.Regular (Online.productDist d) (fun r => Online.productHit (U r)) ok
+Online.product_independent_full {I : Type} [Fintype I] {X : I → Type} {d : (i : I) → X i → X i → ℝ}
+  {e f : (i : I) → X i} {R : Type} {hit : R → ((i : I) → X i) → Prop} {rs : List R} {w : ((i : I) → X i) → ℝ}
+  (m : ∀ (i : I), Phase.DistLaws (d i)) (free : Phase.FreeWork (Online.productDist d) (List.map hit rs) w)
+  (sep : w e + w f < Online.productDist d e f) :
+  ∃ x ss y ts,
+    List.Forall₂ hit rs ss ∧
+      List.Forall₂ hit rs ts ∧
+        Online.walk (Online.productDist d) x (ss ++ [e]) = w e ∧
+          Online.walk (Online.productDist d) y (ts ++ [f]) = w f ∧
+            ∃ i, ∀ a ∈ x :: (ss ++ [e]), ∀ b ∈ y :: (ts ++ [f]), a i ≠ b i
+Paper.single_free {X : Type} [MetricSpace X] [Nonempty X] (rs : List X) :
+  Online.FL dist 1 rs (PairBridge.length dist rs)
+Paper.equation_2_1 {X : Type} [MetricSpace X] {rs ts : List X} (h : rs.Sublist ts) :
+  PairBridge.length dist rs ≤ PairBridge.length dist ts
+Online.transform {S R : Type} {d : S → S → ℝ} {ok : List R → Prop} {hit : R → S → Prop} {m : ℕ} {c : ℝ}
+  (metric : Phase.DistLaws d) (closed : Online.Closed ok) (regular : Online.Regular d hit ok) (hm : 2 ≤ m) (hc : 1 ≤ c)
+  (copy : Online.Startup d hit ok c m) : Online.Competitive d hit ok (Online.RSS c m)
+Online.Restart.strategy {S R : Type} {d : S → S → ℝ} {hit : R → S → Prop} {ok : List R → Prop} {m : ℕ}
+  {a b l c : Phase.Scale ℝ} (closed : Online.Closed ok) (regular : Online.Regular d hit ok) (metric : Phase.DistLaws d)
+  (laws : Phase.Laws a b l) (gamma : Phase.Scale ℝ) {A : S → Online.Strategy R S}
+  (copy : Online.Restart.Copy d hit ok c m A) (O : S) :
+  ∃ M,
+    Online.Valid hit ok O (Online.Restart.point A ∘ M) ∧
+      (∀ (rs : List R) (r : R), ok (rs ++ [r]) → Online.Restart.Rule d hit O l gamma A (M rs) r (M (rs ++ [r]))) ∧
+        ∀ (rs : List R),
+          ok rs →
+            Online.Restart.Safe d hit O l c gamma m A rs (M rs) ∧
+              Online.cost d (Online.Restart.point A ∘ M) rs = Online.Restart.charge d A (M rs)
+Paper.rss_upper {m : ℕ} {c : ℝ} (hm : 2 ≤ m) (hc : 1 ≤ c) :
+  Online.RSS c m < 185 * (↑m + 1) ^ 2 * 2 ^ (m - 1) * (2 + 5 / 4 * c)
+Paper.exp_constant : 25 * Real.exp 1 ^ 2 < 185
+Paper.rss_upper_exp {m : ℕ} {c : ℝ} (hm : 2 ≤ m) (hc : 1 ≤ c) :
+  Online.RSS c m < 185 * (↑m + 1) ^ 2 * 2 ^ (m - 1) * (2 + 5 / 4 * c)
+Online.LexJump.opt_eq {I : Type} {X : I → Type} {L : Online.LexJump.Names X} {x : Online.LexJump.State X}
+  {d e : Online.LexJump.Space X} {ws : List (Online.LexJump.State X → Prop)} [Fintype I]
+  (m : ∀ (i : I), Phase.DistLaws (d i)) (n : ∀ (i : I), Phase.DistLaws (e i)) (same : Online.LexJump.Agree L d e)
+  (cover : Online.LexJump.Covers L ws) (hx : Online.LexJump.InGrid L x) {P Q : ℝ}
+  (a : Phase.Opt (Online.productDist d) x ws P) (b : Phase.Opt (Online.productDist e) x ws Q) : P = Q
+Online.LexJump.jump_spec {I R : Type} {X : I → Type} {U : R → Online.LexJump.Names X} {O : Online.LexJump.State X}
+  {d : Online.LexJump.Space X} {rs : List R} {g : Online.LexJump.State X → ℝ} [Fintype I] [LinearOrder I]
+  {l α β : Phase.Scale ℝ} (m : ∀ (i : I), Phase.DistLaws (d i))
+  (sep : ∀ (x y : (i : I) → X i), Online.productDist d x y = 0 → x = y) (laws : Phase.Laws α β l)
+  (a : Phase.Work (Online.productDist d) O (List.map (fun r => Online.productHit (U r)) rs) g)
+  (b : Online.LexJump.State X) :
+  let q := Online.LexJump.jump U O rs d l g b;
+  Online.LexJump.InGrid (Online.LexJump.known U O rs) q ∧
+    Phase.IsLastService (List.map (fun r => Online.productHit (U r)) rs) q ∧
+      (∀ (z : Online.LexJump.State X), Online.LexJump.objective d l g b q ≤ Online.LexJump.objective d l g b z) ∧
+        ∀ (z : Online.LexJump.State X),
+          Online.LexJump.objective d l g b z = Online.LexJump.objective d l g b q →
+            Online.LexJump.InGrid (Online.LexJump.known U O rs) z ∧
+              Online.LexJump.rank (Online.LexJump.known U O rs) q ≤ Online.LexJump.rank (Online.LexJump.known U O rs) z
+Online.LexJump.jump_eq {I R : Type} {X : I → Type} {U : R → Online.LexJump.Names X} {O : Online.LexJump.State X}
+  {d e : Online.LexJump.Space X} {rs : List R} {g h : Online.LexJump.State X → ℝ} [Fintype I] [LinearOrder I]
+  {b : Online.LexJump.State X} (m : ∀ (i : I), Phase.DistLaws (d i)) (n : ∀ (i : I), Phase.DistLaws (e i))
+  (same : Online.LexJump.Agree (Online.LexJump.known U O rs) d e)
+  (hb : Online.LexJump.InGrid (Online.LexJump.known U O rs) b)
+  (a : Phase.Work (Online.productDist d) O (List.map (fun r => Online.productHit (U r)) rs) g)
+  (c : Phase.Work (Online.productDist e) O (List.map (fun r => Online.productHit (U r)) rs) h) (l : Phase.Scale ℝ) :
+  Online.LexJump.jump U O rs d l g b = Online.LexJump.jump U O rs e l h b
+Online.LexJump.remark_2_3 {I R : Type} {X : I → Type} {U : R → Online.LexJump.Names X} {d e : Online.LexJump.Space X}
+  {ok : List R → Prop} {A B : Online.LexJump.State X → Online.Strategy R (Online.LexJump.State X)} [Fintype I]
+  [LinearOrder I] (m : ∀ (i : I), Phase.DistLaws (d i)) (n : ∀ (i : I), Phase.DistLaws (e i))
+  (closed : Online.Closed ok) (named : ∀ (rs : List R), ok rs → ∀ r ∈ rs, ∃ i y, y ∈ U r i)
+  (locality : Online.LexJump.Local U ok d e A B) (l γ : Phase.Scale ℝ) :
+  Online.LexJump.Local U ok d e (fun O => Online.Restart.point A ∘ Online.LexJump.run U d O l γ A) fun O =>
+    Online.Restart.point B ∘ Online.LexJump.run U e O l γ B
+Online.LexJump.run_correct {I R : Type} {X : I → Type} {U : R → Online.LexJump.Names X} {d : Online.LexJump.Space X}
+  {ok : List R → Prop} {A : Online.LexJump.State X → Online.Strategy R (Online.LexJump.State X)}
+  {l α β c : Phase.Scale ℝ} {k : ℕ} [Fintype I] [LinearOrder I] (m : ∀ (i : I), Phase.DistLaws (d i))
+  (sep : ∀ (x y : (i : I) → X i), Online.productDist d x y = 0 → x = y) (closed : Online.Closed ok)
+  (named : ∀ (rs : List R), ok rs → ∀ r ∈ rs, ∃ i y, y ∈ U r i) (laws : Phase.Laws α β l)
+  (copy : Online.Restart.Copy (Online.productDist d) (Online.LexJump.serves U) ok c k A) (O : Online.LexJump.State X)
+  (γ : Phase.Scale ℝ) :
+  let M := Online.LexJump.run U d O l γ A;
+  Online.Valid (Online.LexJump.serves U) ok O (Online.Restart.point A ∘ M) ∧
+    (∀ (rs : List R) (r : R),
+        ok (rs ++ [r]) →
+          Online.Restart.Rule (Online.productDist d) (Online.LexJump.serves U) O l γ A (M rs) r (M (rs ++ [r]))) ∧
+      ∀ (rs : List R),
+        ok rs →
+          Online.Restart.Safe (Online.productDist d) (Online.LexJump.serves U) O l c γ k A rs (M rs) ∧
+            Online.cost (Online.productDist d) (Online.Restart.point A ∘ M) rs =
+              Online.Restart.charge (Online.productDist d) A (M rs)
+Online.doubling {S R : Type} {d : S → S → ℝ} {hit : R → S → Prop} {ok : List R → Prop} (metric : Phase.DistLaws d)
+  (closed : Online.Closed ok) (reg : Online.Regular d hit ok) (O : S) (β : List R → ℝ) {a b : ℝ} (ha : 0 ≤ a)
+  (hb : 0 ≤ b) (nn : ∀ (t : List R), ok t → 0 ≤ β t) (sup : ∀ (u v : List R), ok (u ++ v) → β u + β v ≤ β (u ++ v))
+  (budget : Online.ByBudget d hit ok O β a b) :
+  ∃ A,
+    Online.Valid hit ok O A ∧
+      ∀ (t : List R), ok t → ∀ (D : ℝ), Phase.Opt d O (List.map hit t) D → Online.cost d A t ≤ 8 * a * D + 2 * b * β t
+Online.doubling_of_opt {S R : Type} {d : S → S → ℝ} {hit : R → S → Prop} {ok : List R → Prop}
+  (metric : Phase.DistLaws d) (closed : Online.Closed ok) (O : S)
+  (optima : ∀ (t : List R), ok t → ∃ P, Phase.Opt d O (List.map hit t) P) (β : List R → ℝ) {a b : ℝ} (ha : 0 ≤ a)
+  (hb : 0 ≤ b) (nn : ∀ (t : List R), ok t → 0 ≤ β t) (sup : ∀ (u v : List R), ok (u ++ v) → β u + β v ≤ β (u ++ v))
+  (budget : Online.ByBudget d hit ok O β a b) :
+  ∃ A,
+    Online.Valid hit ok O A ∧
+      ∀ (t : List R), ok t → ∀ (D : ℝ), Phase.Opt d O (List.map hit t) D → Online.cost d A t ≤ 8 * a * D + 2 * b * β t
+Online.combine {S R : Type} {d : S → S → ℝ} {hit : R → S → Prop} {O : S} {N : ℕ} (m : Phase.DistLaws d) (hN : 0 < N)
+  (A : Fin N → Online.Strategy R S) (alive : Fin N → List R → Prop)
+  (valid : ∀ (i : Fin N), Online.Valid hit (alive i) O (A i))
+  (permanent : ∀ (i : Fin N) (u : List R) (r : R), alive i (u ++ [r]) → alive i u) :
+  ∃ B,
+    Online.Valid hit (fun rs => ∃ i, alive i rs) O B ∧
+      ∀ (rs : List R) (i : Fin N), alive i rs → Online.cost d B rs ≤ 8 * ↑N * Online.cost d (A i) rs
+Online.Combine.pick_snoc {S R : Type} {N : ℕ} (d : S → S → ℝ) (A : Fin N → Online.Strategy R S)
+  (alive : Fin N → List R → Prop) (hN : 0 < N) (u : List R) (r : R) :
+  Online.Combine.pick d A alive hN (u ++ [r]) =
+    if
+        0 < Online.Combine.level d A alive u ∧
+          Online.Combine.pick d A alive hN u ∈ Online.Combine.pool d A alive (u ++ [r]) then
+      Online.Combine.pick d A alive hN u
+    else Online.Combine.first d A alive hN (u ++ [r])
+def FlowGroup.amount : {I : Type} → [inst : Fintype I] → Subgroup (Equiv.Perm I) → ℕ :=
+fun {I} [Fintype I] G => (Fintype.card I).factorial / Nat.card ↥G + 1
+FlowGroup.lemma31 {I X : Type} [Fintype I] (G : Subgroup (Equiv.Perm I)) {w : I → ℝ} {D : X → X → ℝ} {rs : List X}
+  {P : ℝ} (d : Phase.DistLaws D) {w₀ : ℝ} (hw₀ : 0 < w₀) (low : ∀ (i : I), w₀ ≤ w i) (twoI : 2 ≤ Fintype.card I)
+  (pres : ∀ π ∈ G, ∀ (i : I), w (π i) = w i) {f : (I → X) → ℝ} {v : ℕ → I → X}
+  (free : Phase.FreeWork (FlowGroup.dist G w D) (List.map Online.serves rs) f)
+  (ind : Phase.Independent (FlowGroup.dist G w D) f v (FlowGroup.amount G))
+  (bench : Online.FL D (Fintype.card I - 1) rs P) : w₀ * P ≤ Phase.sum (fun i => f (v i)) (FlowGroup.amount G)
+FlowGroup.lift_strategy {I X : Type} [Fintype I] (G : Subgroup (Equiv.Perm I)) {w : I → ℝ} {D : X → X → ℝ} {O : I → X}
+  (pres : ∀ π ∈ G, ∀ (i : I), w (π i) = w i) {ok : List X → Prop} (closed : Online.Closed ok)
+  {A : Online.Strategy X (I → X)} (valid : Online.Valid Online.serves ok O A) :
+  ∃ B,
+    Online.Valid Online.serves ok O B ∧
+      ∀ (seq : List X),
+        ok seq →
+          (∃ π ∈ G, B seq = A seq ∘ ⇑π) ∧
+            Online.cost (Online.weighted w D) B seq = Online.cost (FlowGroup.dist G w D) A seq
+FlowGroup.finite_support {I X : Type} [Fintype I] {w : I → ℝ} {D : X → X → ℝ} {O : I → X} {rs : List X}
+  (G : Subgroup (Equiv.Perm I)) (d : Phase.DistLaws D) (pos : ∀ (i : I), 0 ≤ w i)
+  (pres : ∀ π ∈ G, ∀ (i : I), w (π i) = w i) {f : (I → X) → ℝ}
+  (work : Phase.Work (FlowGroup.dist G w D) O (List.map Online.serves rs) f) :
+  ∃ s n, Phase.Supports f (FlowGroup.dist G w D) s n ∧ ∀ i < n, FlowGroup.Known O rs (s i) ∧ FlowGroup.Last rs (s i)
+SharpCount.subgroup {I X : Type} [Fintype I] {D : X → X → ℝ} {w : I → ℝ} {p : I → X} (G : Subgroup (Equiv.Perm I))
+  (m : Phase.DistLaws D) (apart : ∀ (x y : X), D x y = 0 → x = y) (inj : Function.Injective p)
+  (two : 2 ≤ Fintype.card I) (pos : ∀ (i : I), 0 < w i) (pres : ∀ π ∈ G, ∀ (i : I), w (π i) = w i) :
+  SharpCount.Failure D p (FlowGroup.dist G w D) ((Fintype.card I).factorial / Nat.card ↥G)
+SharpCount.lights {I X : Type} [Fintype I] {D : X → X → ℝ} {w : I → ℝ} {p : I → X} (m : Phase.DistLaws D)
+  (apart : ∀ (x y : X), D x y = 0 → x = y) (inj : Function.Injective p) (two : 2 ≤ Fintype.card I)
+  (pos : ∀ (i : I), 0 < w i) (h : I) (unit : ∀ (i : I), i ≠ h → w i = 1) :
+  SharpCount.Failure D p (FlowGroup.dist (SharpCount.fixHeavy h) w D) (Fintype.card I)
+def FlowLink.wide : ℕ → ℕ → List ℕ → List (IntegralFlow.Arc FlowLink.V) :=
+fun n k ts =>
+  List.flatMap
+    (fun t =>
+      List.replicate (n + k) (FlowLink.V.s, FlowLink.V.a t) ++
+          List.replicate (n + k - 1) (FlowLink.V.a t, FlowLink.V.b t) ++
+        List.replicate (n + k) (FlowLink.V.b t, FlowLink.V.z))
+    ts
+FlowLink.splice {α κ : Type} [DecidableEq α] [DecidableEq κ] (labs : List α) (n : ℕ) (runs : List (ℕ → α))
+  (code : List α → κ) (keys : List κ) (cover : ∀ (p : List α), p.Perm labs → code p ∈ keys) (two : 2 ≤ runs.length)
+  (many : keys.length < runs.length) (valid : ∀ r ∈ runs, ∀ t < n, r t ∈ labs)
+  (sep :
+    ∀ (ts : List ℕ),
+      ts.Sublist (List.range n) →
+        List.Pairwise
+          (fun r s =>
+            (List.map r ts).Perm labs → (List.map s ts).Perm labs → code (List.map r ts) ≠ code (List.map s ts))
+          runs) :
+  ∃ paths,
+    paths.length ≤ labs.length - 1 ∧
+      (∀ p ∈ paths, p.Sublist (List.range n)) ∧
+        (∀ t < n, t ∈ paths.flatten) ∧
+          ∃ unused,
+            (List.flatMap (FlowLink.supplied labs (List.range n)) runs).Perm
+              (List.flatMap FlowLink.links paths ++ unused)
+FlowGroup.exact_reduction {I X : Type} [Fintype I] (G : Subgroup (Equiv.Perm I)) {w : I → ℝ} {D : X → X → ℝ} {w₀ c : ℝ}
+  (d : Phase.DistLaws D) (hw₀ : 0 < w₀) (low : ∀ (i : I), w₀ ≤ w i) (twoI : 2 ≤ Fintype.card I)
+  (pres : ∀ π ∈ G, ∀ (i : I), w (π i) = w i) (hc : 1 ≤ c) (start : Online.LightStartup w D w₀ c) :
+  Online.Competitive (Online.weighted w D) Online.serves (fun x => True) (Online.RSS c (FlowGroup.amount G))
+FlowGroup.heavy_reduction {I X : Type} [Fintype I] {w : I → ℝ} {D : X → X → ℝ} {c : ℝ} (d : Phase.DistLaws D) (h : I)
+  (large : ∀ (i : I), 1 ≤ w i) (unit : ∀ (i : I), i ≠ h → w i = 1) (twoI : 2 ≤ Fintype.card I) (hc : 1 ≤ c)
+  (start : Online.LightStartup w D 1 c) :
+  Online.Competitive (Online.weighted w D) Online.serves (fun x => True) (Online.RSS c (Fintype.card I + 1))
+FlowGroup.labelled_reduction {I X : Type} [Fintype I] {w : I → ℝ} {D : X → X → ℝ} {w₀ c : ℝ} (d : Phase.DistLaws D)
+  (hw₀ : 0 < w₀) (low : ∀ (i : I), w₀ ≤ w i) (twoI : 2 ≤ Fintype.card I) (hc : 1 ≤ c)
+  (start : Online.LightStartup w D w₀ c) :
+  Online.Competitive (Online.weighted w D) Online.serves (fun x => True) (Online.RSS c ((Fintype.card I).factorial + 1))
+HeavyServer.cut_iff_components {I X : Type} {D : X → X → ℝ} {O : I → X} {B : ℝ} (m : Phase.DistLaws D) :
+  (∃ p, HeavyServer.Cut D O B p) ↔ ∃ i j, ⟦i⟧ ≠ ⟦j⟧
+HeavyServer.group_paths {I X : Type} [Fintype I] {D : X → X → ℝ} {w : I → ℝ} {O : I → X} {B : ℝ} {C : Type} [Fintype C]
+  [DecidableEq C] (group : I → C) (route : X → C) (m : Phase.DistLaws D) (large : ∀ (i : I), 1 ≤ w i)
+  (correct : ∀ (i : I) (r : X), D (O i) r ≤ B → route r = group i) {x z : I → X} {vs : List ((I → X) → Prop)} {P : ℝ}
+  (path : Phase.Path (Online.weighted w D) x vs z P) (cap : Online.weighted w D O x + P ≤ B) (rs : List X)
+  (eq : vs = List.map Online.serves rs) :
+  ∃ t,
+    ∑ c, t c = P ∧
+      ∀ (c : C),
+        Phase.Path (Online.weighted (HeavyServer.sub (HeavyServer.atGroup group c) w) D)
+          (HeavyServer.sub (HeavyServer.atGroup group c) x) (List.map Online.serves (HeavyServer.routed route c rs))
+          (HeavyServer.sub (HeavyServer.atGroup group c) z) (t c)
+HeavyServer.parallel_cost {I X : Type} [Fintype I] {D : X → X → ℝ} {w : I → ℝ} {C : Type} [Fintype C] [DecidableEq C]
+  (group : I → C) (route : X → C) (A : (c : C) → Online.Strategy X (Subtype (HeavyServer.atGroup group c) → X))
+  (m : Phase.DistLaws D) (t : List X) :
+  Online.cost (Online.weighted w D) (HeavyServer.parallel group route A) t =
+    ∑ c,
+      Online.cost (Online.weighted (HeavyServer.sub (HeavyServer.atGroup group c) w) D) (A c)
+        (HeavyServer.routed route c t)
+HeavyServer.disconnected {I X : Type} [Fintype I] {D : X → X → ℝ} {w : I → ℝ} {O : I → X} {B U : ℝ}
+  (m : Phase.DistLaws D) (large : ∀ (i : I), 1 ≤ w i) (h : I) (unit : ∀ (i : I), i ≠ h → w i = 1) (u : 0 ≤ U)
+  (ih : HeavyServer.Smaller I D U) (p : I → Prop) (sep : HeavyServer.Cut D O B p) :
+  ∃ A,
+    Online.Valid Online.serves (fun x => True) O A ∧
+      ∀ (t : List X) (P : ℝ),
+        Phase.Opt (Online.weighted w D) O (List.map Online.serves t) P →
+          P ≤ B → Online.cost (Online.weighted w D) A t ≤ U * B
+def Paper.Exact.U : ℕ → ℝ :=
+fun x =>
+  Nat.brecOn x fun x f =>
+    (match (motive := (x : ℕ) → Nat.below x → ℝ) x with
+      | 0 => fun x => 1
+      | n.succ => fun x => Online.RSS (8 * ↑(n + 1) * (2 * ↑(n + 1) + 1) * x.1) (n + 1 + 2))
+      f
+Paper.Exact.recurrence (i : ℕ) (hi : 1 ≤ i) :
+  Paper.Exact.U i = Online.RSS (8 * ↑i * (2 * ↑i + 1) * Paper.Exact.U (i - 1)) (i + 2)
+Paper.Exact.mono : Monotone Paper.Exact.U
+Paper.Exact.adjacent_ratio (l : ℕ) (hl : 1 ≤ l) :
+  Paper.Exact.U l / Paper.Exact.U (l - 1) < 185 * 32 * 2 ^ (l + 1) * ↑l ^ 2 * (↑l + 3) ^ 2 ∧
+    185 * 32 * 2 ^ (l + 1) * ↑l ^ 2 * (↑l + 3) ^ 2 < 2 ^ (l + 14) * (↑l + 2) ^ 4
+Paper.Exact.log_bound_direct (k : ℕ) (hk : 1 ≤ k) :
+  Real.logb 2 (Paper.Exact.U (k - 1)) ≤ ↑k ^ 2 / 2 + 4 * ↑k * Real.logb 2 (↑k + 1) + 14 * ↑k
+Paper.Exact.one_heavy {I X : Type} [Fintype I] {D : X → X → ℝ} {w : I → ℝ} (metric : Phase.DistLaws D)
+  (large : ∀ (i : I), 1 ≤ w i) (h : I) (unit : ∀ (i : I), i ≠ h → w i = 1) :
+  Online.Competitive (Online.weighted w D) Online.serves (fun x => True) (Paper.Exact.U (Fintype.card I - 1))
+Paper.Exact.rounded_heavy {I X : Type} [Fintype I] {D : X → X → ℝ} {w : I → ℝ} (metric : Phase.DistLaws D) {p ψ : ℝ}
+  (pos : 0 < p) (factor : 1 ≤ ψ) (h : I) (large : ∀ (i : I), p ≤ w i) (light : ∀ (i : I), i ≠ h → w i ≤ ψ * p) :
+  Online.Competitive (Online.weighted w D) Online.serves (fun x => True) (ψ * Paper.Exact.U (Fintype.card I - 1))
+Paper.Exact.theorem_1_2 (k : ℕ) (hk : 1 ≤ k) :
+  1 ≤ Paper.Exact.U (k - 1) ∧
+    Real.logb 2 (Paper.Exact.U (k - 1)) ≤ ↑k ^ 2 / 2 + 4 * ↑k * Real.logb 2 (↑k + 1) + 14 * ↑k ∧
+      ∀ (X : Type) [inst : MetricSpace X] (w : Fin k → ℝ) (h : Fin k),
+        ((∀ (i : Fin k), 1 ≤ w i) →
+            (∀ (i : Fin k), i ≠ h → w i = 1) →
+              Online.Strict (Online.weighted w dist) Online.serves (Paper.Exact.U (k - 1))) ∧
+          ∀ (p ψ : ℝ),
+            0 < p →
+              1 ≤ ψ →
+                (∀ (i : Fin k), p ≤ w i) →
+                  (∀ (i : Fin k), i ≠ h → w i ≤ ψ * p) →
+                    Online.Strict (Online.weighted w dist) Online.serves (ψ * Paper.Exact.U (k - 1))
+FlowGroup.reduction {I X : Type} [Fintype I] (G : Subgroup (Equiv.Perm I)) {w : I → ℝ} {D : X → X → ℝ}
+  (d : Phase.DistLaws D) {w₀ c : ℝ} (hw₀ : 0 < w₀) (low : ∀ (i : I), w₀ ≤ w i) (twoI : 2 ≤ Fintype.card I)
+  (pres : ∀ π ∈ G, ∀ (i : I), w (π i) = w i) (hc : 1 ≤ c) (start : Online.LightStartup w D w₀ c) :
+  Online.Competitive (Online.weighted w D) Online.serves (fun x => True) (Online.RSS c (FlowGroup.amount G))
+PairBridge.Shared.choice_exact {X : Type} (D : Transfer.Dist X ℝ) (v u : ℝ) (E : X → ServerCover.Label → Prop)
+  (O : PairBridge.State X) (B : ℝ) (hv : 1 ≤ v) (hu : v ≤ u) (j : ServerCover.Label)
+  (radius : ∀ (r : X), PairBridge.Anchor.active D v u E O B r → E r j → PairBridge.price 1 v u j * D.d (O j) r ≤ 3 * B)
+  {x y : PairBridge.Pair X} {rs : List X} {β : ℝ}
+  (p :
+    Phase.Path (PairBridge.pairDist D 1 v u ServerCover.Label.L j) x
+      (List.map (PairBridge.hit2S E ServerCover.Label.L j) rs) y β) :
+  PairBridge.length D.d (List.filter (PairBridge.Candidates.near D O B) rs) ≤ β ∨
+    PairBridge.length D.d (List.filter (PairBridge.Shared.marked D v u E O B) rs) ≤ β ∨
+      ∃ t,
+        Phase.Path (PairBridge.pairDist D 1 v u ServerCover.Label.L j) (PairBridge.tuple (O ServerCover.Label.L) (O j))
+            (List.map (PairBridge.hit2S E ServerCover.Label.L j) rs) y t ∧
+          t ≤ 4 * B + 2 * β
+structure WeightedSplice.Frame (I X : Type) : Type
+number of parameters: 2
+fields:
+  WeightedSplice.Frame.x : X
+  WeightedSplice.Frame.l : I → X
+  WeightedSplice.Frame.h : I → X
+constructor:
+  WeightedSplice.Frame.mk {I X : Type} (x : X) (l h : I → X) : WeightedSplice.Frame I X
+def RealWalker.misses : {I X : Type} → List I → WeightedSplice.Frame I X → ℕ :=
+fun {I X} ids f => WeightedSplice.count ids fun i => f.l i ≠ f.x ∧ f.h i ≠ f.x
+def Paper.walkerCost : {X : Type} → [inst : MetricSpace X] → ℝ → List (PairBridge.Pair X) → ℝ :=
+fun {X} [MetricSpace X] V cs =>
+  PairBridge.length dist (List.map (fun x => x false) cs) + V * PairBridge.length dist (List.map (fun x => x true) cs)
+def Paper.WalkerOpt : {X : Type} → [inst : MetricSpace X] → ℝ → List X → ℝ → Prop :=
+fun {X} [MetricSpace X] V rs P =>
+  (∃ cs, List.Forall₂ Online.serves rs cs ∧ Paper.walkerCost V cs = P) ∧
+    ∀ (cs : List (Bool → X)), List.Forall₂ Online.serves rs cs → P ≤ Paper.walkerCost V cs
+Paper.Alternating.two_routes {X : Type} [MetricSpace X] (a b : X) (hab : dist a b = 1) (W : ℝ) (_hW : 1 < W) (n : ℕ) :
+  let rs := Paper.Alternating.requests a b (n + 1);
+  let light := List.map (fun r => PairBridge.tuple r a) rs;
+  let heavy := List.replicate (n + 1) (PairBridge.tuple a b);
+  let d := Online.weighted (PairBridge.tuple 1 W) dist;
+  rs.length = n + 1 ∧
+    List.Forall₂ Online.serves rs light ∧
+      Online.walk d (PairBridge.tuple a a) light = ↑n + 1 ∧
+        List.Forall₂ Online.serves rs heavy ∧ Online.walk d (PairBridge.tuple a a) heavy = W
+Paper.ExampleGap.four_requests (V : ℝ) (hv : 1 ≤ V) :
+  Online.FL dist 2 [0, 1, V + 2, V + 3] 2 ∧ Paper.WalkerOpt V [0, 1, V + 2, V + 3] (V + 1)
+Paper.theorem_4_1 {X : Type} [MetricSpace X] {M : ℕ} (m : 1 ≤ M) (V : ℝ) (hv : 1 ≤ V)
+  (fs : List (WeightedSplice.Frame (Fin M) X)) (few : ∀ f ∈ fs, 8 * RealWalker.misses (List.finRange M) f < M) :
+  ∃ P,
+    Paper.WalkerOpt V (List.map WeightedSplice.Frame.x fs) P ∧
+      P ≤
+        14 *
+          ∑ i,
+            (PairBridge.length dist (List.map (fun f => f.l i) fs) +
+              V * PairBridge.length dist (List.map (fun f => f.h i) fs))
+Paper.proposition_4_2 (C : ℝ) :
+  ∃ V ids fs P,
+    1 ≤ V ∧
+      ids.Nodup ∧
+        ids.length = 8 ∧
+          (∀ f ∈ fs, RealWalker.misses ids f = 1) ∧
+            (∃ points,
+                points.Nodup ∧
+                  points.length = 4 ∧ ∀ f ∈ fs, f.x ∈ points ∧ ∀ i ∈ ids, f.l i ∈ points ∧ f.h i ∈ points) ∧
+              Paper.WalkerOpt V (List.map WeightedSplice.Frame.x fs) P ∧
+                C *
+                    (List.map
+                        (fun i =>
+                          PairBridge.length dist (List.map (fun f => f.l i) fs) +
+                            V * PairBridge.length dist (List.map (fun f => f.h i) fs))
+                        ids).sum <
+                  P
+Paper.sharp_threshold (M g : ℕ) (hm : 1 ≤ M) :
+  (∃ C,
+      0 ≤ C ∧
+        ∀ (X : Type) [inst : MetricSpace X] (V : ℝ),
+          1 ≤ V →
+            ∀ (fs : List (WeightedSplice.Frame (Fin M) X)),
+              (∀ f ∈ fs, RealWalker.misses (List.finRange M) f ≤ g) →
+                ∃ P,
+                  Paper.WalkerOpt V (List.map WeightedSplice.Frame.x fs) P ∧
+                    P ≤
+                      C *
+                        ∑ i,
+                          (PairBridge.length dist (List.map (fun f => f.l i) fs) +
+                            V * PairBridge.length dist (List.map (fun f => f.h i) fs))) ↔
+    8 * g + 1 ≤ M
+WeightedReal.routes {X I : Type} (E : Transfer.Dist X NNReal) (ids : List I) (x : ℕ → X) (l h : I → ℕ → X) (n : ℕ)
+  (w v : NNReal) (g : ℕ) (wv : w ≤ v) (many : 8 * g < ids.length)
+  (ok : ∀ t ∈ List.range n, WeightedSplice.good ids g (WalkerTransfer.walkers x l h t)) :
+  ∃ c,
+    Transfer.route E n w v x c ≤
+      14 *
+        Transfer.sumR ids fun i => Transfer.amount E w (l i) (List.range n) + Transfer.amount E v (h i) (List.range n)
+RealSplice.weightedSplicing {X I : Type} (D : Transfer.Dist X ℝ) (ids : List I) (x : ℕ → X) (l h : I → ℕ → X) (n : ℕ)
+  (w v : ℝ) (g : ℕ) (hw : 0 ≤ w) (wv : w ≤ v) (many : 8 * g < ids.length)
+  (ok : ∀ t ∈ List.range n, WeightedSplice.good ids g (WalkerTransfer.walkers x l h t)) :
+  ∃ c,
+    Transfer.route D n w v x c ≤
+      14 *
+        Transfer.sumR ids fun i => Transfer.amount D w (l i) (List.range n) + Transfer.amount D v (h i) (List.range n)
+RealSplice.splice21 {X I : Type} (D : Transfer.Dist X ℝ) (p : I → ℕ → ServerCover.Label → X) (n : ℕ) (w v u : ℝ)
+  (ids : List I) (r : ℕ → X) (nd : ids.Nodup) (many : 21 ≤ ids.length) (hw : 0 ≤ w) (wv : w ≤ v) (vu : v ≤ u)
+  (sep :
+    ∀ i ∈ ids,
+      ∀ j ∈ ids, i ≠ j → ¬Transfer.terminal D p n w v u i j ≤ Transfer.cost D p n w v u i + Transfer.cost D p n w v u j)
+  (serve : ∀ i ∈ ids, ∀ t ∈ List.range n, ∃ l, p i t l = r t) :
+  ∃ c, Transfer.route D n w v r c ≤ 14 * Transfer.sumR ids (Transfer.cost D p n w v u)
+PairBridge.splice21_cost {X : Type} (D : Transfer.Dist X ℝ) (w v u : ℝ) {rs : List X} {F : PairBridge.State X → ℝ}
+  {z : ℕ → PairBridge.State X} {β : ℝ} (hw : 0 ≤ w) (wv : w ≤ v) (vu : v ≤ u)
+  (free : Phase.FreeWork (PairBridge.three D w v u) (List.map Online.serves rs) F)
+  (ind : Phase.Independent (PairBridge.three D w v u) F z 21)
+  (bench : Online.freeCost (PairBridge.two D w v) Online.serves rs β) : β ≤ 14 * Phase.sum (fun i => F (z i)) 21
+Bypass.twoCoordinateSplicing {C : Type} [Bypass.Cost C] {T : Type} {P : Bool → Type}
+  {req : (i : Bool) → T → Option (P i)} {a b c : (i : Bool) → T → P i} {A B D : T → Bool}
+  (metric : (i : Bool) → Bypass.Dist (P i) C) (xs ys : List T) (sub : xs.Sublist ys)
+  (ha : Bypass.Serves req a (fun t => t ∈ xs) A) (hb : Bypass.Serves req b (fun t => t ∈ xs) B)
+  (hc : Bypass.Serves req c (fun t => t ∈ xs) D) (sepAB : Bypass.Separated a b) (sepAC : Bypass.Separated a c)
+  (sepBC : Bypass.Separated b c) :
+  ∃ i r,
+    (∀ t ∈ xs, req i t = some (r t)) ∧
+      Bypass.len (metric i) r xs ≤
+        Bypass.len (metric i) (a i) ys + Bypass.len (metric i) (b i) ys + Bypass.len (metric i) (c i) ys
+Online.LexBalance.theorem_5_2 {X Y R : Type} {dx : X → X → ℝ} {dy : Y → Y → ℝ} (mx : Phase.DistLaws dx)
+  (my : Phase.DistLaws dy) (sx : ∀ (x y : X), dx x y = 0 → x = y) (sy : ∀ (x y : Y), dy x y = 0 → x = y) (O : X × Y)
+  (rx : R → Option X) (ry : R → Option Y) :
+  let A := Online.LexBalance.policy mx my rx ry O;
+  Online.Valid (Online.Pair.hit rx ry) (Online.LexBalance.Named rx ry) O A ∧
+    (∀ (rs : List R),
+        Online.LexBalance.Named rx ry rs →
+          Online.LexBalance.Seen rx O.1 rs (A rs).1 ∧ Online.LexBalance.Seen ry O.2 rs (A rs).2) ∧
+      (∀ (rs : List R) (cs : List (X × Y)),
+          List.Forall₂ (Online.Pair.hit rx ry) rs cs →
+            Online.cost (Online.Pair.dist dx dy) A rs ≤ 44800 * Online.walk (Online.Pair.dist dx dy) O cs) ∧
+        ∀ {ex : X → X → ℝ} {ey : Y → Y → ℝ} (nx : Phase.DistLaws ex) (ny : Phase.DistLaws ey) (rs : List R),
+          Online.LexBalance.Named rx ry rs →
+            (∀ (a b : X), Online.LexBalance.Seen rx O.1 rs a → Online.LexBalance.Seen rx O.1 rs b → dx a b = ex a b) →
+              (∀ (a b : Y), Online.LexBalance.Seen ry O.2 rs a → Online.LexBalance.Seen ry O.2 rs b → dy a b = ey a b) →
+                A rs = Online.LexBalance.policy nx ny rx ry O rs
+Online.LexBalance.invariant {X Y R : Type} {dx ex : X → X → ℝ} {dy ey : Y → Y → ℝ} {rx : R → Option X}
+  {ry : R → Option Y} {ok : List R → Prop} (mx : Phase.DistLaws dx) (my : Phase.DistLaws dy) (nx : Phase.DistLaws ex)
+  (ny : Phase.DistLaws ey) (closed : Online.Closed ok)
+  (named : ∀ (rs : List R), ok rs → ∀ r ∈ rs, (rx r, ry r) ≠ (none, none)) (O : X × Y) (rs : List R) (valid : ok rs)
+  (hx : ∀ (a b : X), Online.LexBalance.Seen rx O.1 rs a → Online.LexBalance.Seen rx O.1 rs b → dx a b = ex a b)
+  (hy : ∀ (a b : Y), Online.LexBalance.Seen ry O.2 rs a → Online.LexBalance.Seen ry O.2 rs b → dy a b = ey a b) :
+  Online.LexBalance.Seen rx O.1 rs (Online.LexBalance.policy mx my rx ry O rs).1 ∧
+    Online.LexBalance.Seen ry O.2 rs (Online.LexBalance.policy mx my rx ry O rs).2 ∧
+      Online.LexBalance.policy mx my rx ry O rs = Online.LexBalance.policy nx ny rx ry O rs
+Online.LexJump.m3 {I R : Type} {X : I → Type} [Fintype I] [LinearOrder I] {U : R → Online.LexJump.Names X}
+  {d : Online.LexJump.Space X} {ok : List R → Prop}
+  {A : Online.LexJump.State X → Online.Strategy R (Online.LexJump.State X)} {c : ℝ}
+  (m : ∀ (i : I), Phase.DistLaws (d i)) (sep : ∀ (x y : (i : I) → X i), Online.productDist d x y = 0 → x = y)
+  (closed : Online.Closed ok) (named : ∀ (rs : List R), ok rs → ∀ r ∈ rs, ∃ i y, y ∈ U r i) (hc : 1 ≤ c)
+  (copy : Online.Restart.Copy (Online.productDist d) (Online.LexJump.serves U) ok (Online.LexJump.factor c hc) 3 A)
+  (O : Online.LexJump.State X) :
+  Online.Valid (Online.LexJump.serves U) ok O (Online.LexJump.transformed U d c hc A O) ∧
+    ∀ (rs : List R),
+      ok rs →
+        ∀ (D : ℝ),
+          Phase.Opt (Online.productDist d) O (List.map (Online.LexJump.serves U) rs) D →
+            Online.cost (Online.productDist d) (Online.LexJump.transformed U d c hc A O) rs ≤ Online.RSS c 3 * D
+Online.By.beta_splice {X Y Z : Type} {dx : X → X → ℝ} {dy : Y → Y → ℝ} {db : Z → Z → ℝ} {x : ℕ → Option X}
+  {y : ℕ → Option Y} {b : ℕ → Z} {z : Z} {n : ℕ} {U : ℝ} (mx : Phase.DistLaws dx) (my : Phase.DistLaws dy)
+  (mb : Phase.DistLaws db) (legal : Online.By.Legal x y b z (List.range n)) (free : Online.By.Beta dx dy db x y b n U)
+  {w : Online.By.State X Y Z → ℝ}
+  (fw : Phase.FreeWork (Online.By.dist dx dy db) (List.map (Online.By.hit x y b) (List.range n)) w)
+  {v : ℕ → Online.By.State X Y Z} (sep : Phase.Independent (Online.By.dist dx dy db) w v 3) :
+  U ≤ Phase.sum (fun i => w (v i)) 3
+Online.By.beta_compare {X Y Z : Type} {dx : X → X → ℝ} {dy : Y → Y → ℝ} {db : Z → Z → ℝ} {x : ℕ → Option X}
+  {y : ℕ → Option Y} {b : ℕ → Z} {z : Z} {n : ℕ} {U D : ℝ} (mx : Phase.DistLaws dx) (my : Phase.DistLaws dy)
+  (mb : Phase.DistLaws db) (legal : Online.By.Legal x y b z (List.range n)) (free : Online.By.Beta dx dy db x y b n U)
+  {o : Online.By.State X Y Z}
+  (opt : Phase.Opt (Online.By.dist dx dy db) o (List.map (Online.By.hit x y b) (List.range n)) D) :
+  let K := D + 2 * U;
+  Online.By.feasible dx db x (Online.By.name b) (List.range n) (o.1.1, o.2) K ∨
+    Online.By.feasible dy db y (Online.By.name b) (List.range n) (o.1.2, o.2) K ∨
+      (∀ i ∈ List.range n, b i ≠ z) ∧ Online.By.feasible dx dy x y (List.range n) o.1 K
+def Online.By.candidates : {X Y Z R : Type} →
+  (R → Option X) →
+    (R → Option Y) →
+      (R → Z) →
+        Z →
+          Online.By.State X Y Z →
+            Online.By.Oracle X Z →
+              Online.By.Oracle Y Z → Online.By.Oracle X Y → Fin 3 → Online.Strategy R (Online.By.State X Y Z) :=
+fun {X Y Z R} rx ry rb z O F G H i =>
+  if i = 0 then (fun u => ((u.1, O.1.2), u.2)) ∘ Online.By.project rx (fun r => some (rb r)) F
+  else
+    if i = 1 then (fun u => ((O.1.1, u.1), u.2)) ∘ Online.By.project ry (fun r => some (rb r)) G
+    else Online.By.withSlots rx ry rb z O H
+Online.By.Lex.competitive {X Y Z R : Type} {dx : X → X → ℝ} {dy : Y → Y → ℝ} {db : Z → Z → ℝ} (mx : Phase.DistLaws dx)
+  (my : Phase.DistLaws dy) (mb : Phase.DistLaws db) (sx : ∀ (x y : X), dx x y = 0 → x = y)
+  (sy : ∀ (x y : Y), dy x y = 0 → x = y) (sb : ∀ (x y : Z), db x y = 0 → x = y) (rx : R → Option X) (ry : R → Option Y)
+  (rb : R → Z) (z : Z) (O : Online.By.State X Y Z) :
+  let A := Online.By.Lex.policy mx my mb rx ry rb z O;
+  Online.Valid (Online.By.hit rx ry rb) (Online.By.Legal rx ry rb z) O A ∧
+    ∀ (rs : List R),
+      Online.By.Legal rx ry rb z rs →
+        ∀ (t : ℝ),
+          Phase.Opt (Online.By.dist dx dy db) O (List.map (Online.By.hit rx ry rb) rs) t →
+            Online.cost (Online.By.dist dx dy db) A rs ≤ 17203212800 * t
+Online.By.Lex.invariant {X Y Z R : Type} {dx : X → X → ℝ} {dy : Y → Y → ℝ} {db : Z → Z → ℝ} {rx : R → Option X}
+  {ry : R → Option Y} {rb : R → Z} {z : Z} {ex : X → X → ℝ} {ey : Y → Y → ℝ} {eb : Z → Z → ℝ}
+  {O : Online.By.State X Y Z} {rs : List R} (mx : Phase.DistLaws dx) (my : Phase.DistLaws dy) (mb : Phase.DistLaws db)
+  (nx : Phase.DistLaws ex) (ny : Phase.DistLaws ey) (nb : Phase.DistLaws eb) (live : Online.By.Legal rx ry rb z rs)
+  (hx : Online.By.Lex.Same dx ex rx O.1.1 rs) (hy : Online.By.Lex.Same dy ey ry O.1.2 rs)
+  (hb : Online.By.Lex.Same db eb (fun r => some (rb r)) O.2 rs) :
+  let q := Online.By.Lex.policy mx my mb rx ry rb z O rs;
+  Online.By.Lex.Known rx ry rb O rs q ∧ q = Online.By.Lex.policy nx ny nb rx ry rb z O rs
+inductive Online.Star.Request : Type → Type
+number of parameters: 1
+constructors:
+Online.Star.Request.reset : {X : Type} → ℕ → Online.Star.Request X
+Online.Star.Request.ask : {X : Type} → ℕ → X → Online.Star.Mask → Online.Star.Request X
+inductive Online.Star.Full : {X : Type} → Option ℕ → List (Online.Star.Request X) → Prop
+number of parameters: 1
+constructors:
+Online.Star.Full.done : ∀ {X : Type} (g : ℕ), Online.Star.Full (some g) []
+Online.Star.Full.first : ∀ {X : Type} {rs : List (Online.Star.Request X)},
+  Online.Star.Full (some 0) rs → Online.Star.Full none (Online.Star.Request.reset 0 :: rs)
+Online.Star.Full.next : ∀ {X : Type} {rs : List (Online.Star.Request X)} {g : ℕ},
+  Online.Star.Full (some (g + 1)) rs → Online.Star.Full (some g) (Online.Star.Request.reset (g + 1) :: rs)
+Online.Star.Full.ask : ∀ {X : Type} {rs : List (Online.Star.Request X)} {g : ℕ} (x : X) (m : Online.Star.Mask),
+  Online.Star.Full (some g) rs → Online.Star.Full (some g) (Online.Star.Request.ask g x m :: rs)
+def Online.Star.Segment : {X : Type} → List (Online.Star.Request X) → Prop :=
+fun {X} rs => ∃ p q, Online.Star.Full none (p ++ rs ++ q)
+def Online.Star.Hidden : {X : Type} →
+  ((ℕ → Online.Star.Price) → Online.Star.Config X → Online.Strategy (Online.Star.Request X) (Online.Star.Config X)) →
+    Prop :=
+fun {X} A =>
+  ∀ (b b' : ℕ → Online.Star.Price) (O : Online.Star.Config X) (rs : List (Online.Star.Request X)),
+    (∀ (g : ℕ), O.2 = some g → b g = b' g) →
+      (∀ r ∈ rs, ∀ (g : ℕ), Online.Star.bit r = some g → b g = b' g) → A b O rs = A b' O rs
+def Online.Star.serve : {X : Type} → Online.Star.Request X → Online.Star.Config X → Prop :=
+fun {X} => Online.By.hit Online.Star.left Online.Star.right Online.Star.bit
+def Online.Star.Bound : {X : Type} →
+  (X → X → ℝ) →
+    (X → X → ℝ) →
+      ((ℕ → Online.Star.Price) →
+          Online.Star.Config X → Online.Strategy (Online.Star.Request X) (Online.Star.Config X)) →
+        Prop :=
+fun {X} dx dy A =>
+  ∀ (b : ℕ → Online.Star.Price) (O : Online.Star.Config X),
+    Online.Valid Online.Star.serve Online.Star.Segment O (A b O) ∧
+      (∀ (rs : List (Online.Star.Request X)),
+          Online.Star.Segment rs →
+            Online.Revealed Online.Star.left O.1.1 rs (A b O rs).1.1 ∧
+              Online.Revealed Online.Star.right O.1.2 rs (A b O rs).1.2 ∧
+                Online.Revealed (fun r => some (Online.Star.bit r)) O.2 rs (A b O rs).2) ∧
+        ∀ (rs : List (Online.Star.Request X)) (cs : List (Online.Star.Config X)),
+          Online.Star.Segment rs →
+            List.Forall₂ Online.Star.serve rs cs →
+              Online.cost (Online.By.dist dx dy (Online.Star.distance b)) (A b O) rs ≤
+                17203212800 * Online.walk (Online.By.dist dx dy (Online.Star.distance b)) O cs
+Online.Star.theorem_5_4 {X : Type} {d : X → X → ℝ} (m : Phase.DistLaws d) {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
+  ∃ A, Online.Star.Hidden A ∧ Online.Star.Bound (fun x y => u * d x y) (fun x y => v * d x y) A
+Online.Star.theorem_5_4_exact {X : Type} {d : X → X → ℝ} (m : Phase.DistLaws d) (sep : ∀ (x y : X), d x y = 0 → x = y)
+  {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
+  let A := Online.Star.total ⋯ ⋯;
+  Online.Star.Hidden A ∧ Online.Star.Bound (fun x y => u * d x y) (fun x y => v * d x y) A
+Online.Star.algorithm_local {X : Type} {d e f g : X → X → ℝ} (mx : Phase.DistLaws d) (my : Phase.DistLaws e)
+  (nx : Phase.DistLaws f) (ny : Phase.DistLaws g) (b c : ℕ → Online.Star.Price) (O : Online.Star.Config X)
+  (rs : List (Online.Star.Request X)) (live : Online.Star.Segment rs)
+  (hx : Online.By.Lex.Same d f Online.Star.left O.1.1 rs) (hy : Online.By.Lex.Same e g Online.Star.right O.1.2 rs)
+  (init : ∀ (i : ℕ), O.2 = some i → b i = c i) (reqs : ∀ r ∈ rs, ∀ (i : ℕ), Online.Star.bit r = some i → b i = c i) :
+  Online.By.Lex.Known Online.Star.left Online.Star.right Online.Star.bit O rs (Online.Star.algorithm mx my b O rs) ∧
+    Online.Star.algorithm mx my b O rs = Online.Star.algorithm nx ny c O rs
+def PairBridge.hit3S : {X : Type} → (X → ServerCover.Label → Prop) → X → PairBridge.State X → Prop :=
+fun {X} eligible r x => ∃ a, x a = r ∧ eligible r a
+def PairBridge.three : {X : Type} → Transfer.Dist X ℝ → ℝ → ℝ → ℝ → PairBridge.State X → PairBridge.State X → ℝ :=
+fun {X} D w v u x y =>
+  w * D.d (x ServerCover.Label.L) (y ServerCover.Label.L) + v * D.d (x ServerCover.Label.H2) (y ServerCover.Label.H2) +
+    u * D.d (x ServerCover.Label.H3) (y ServerCover.Label.H3)
+def PairBridge.Anchor.active : {X : Type} →
+  Transfer.Dist X ℝ → ℝ → ℝ → (X → ServerCover.Label → Prop) → PairBridge.State X → ℝ → X → Prop :=
+fun {X} D v u eligible O B r =>
+  v * D.d (O ServerCover.Label.H2) r ≤ B ∧ eligible r ServerCover.Label.H2 ∨
+    u * D.d (O ServerCover.Label.H3) r ≤ B ∧ eligible r ServerCover.Label.H3
+PairBridge.Anchor.Env.observation {X : Type} (E : PairBridge.Anchor.Env X) (rs : List X) :
+  ∃ b, (E.run rs).stream = List.map (Online.Star.observe b) (List.map Prod.fst (E.run rs).stream)
+PairBridge.Anchor.Env.ordinary_hidden {X : Type}
+  (G : Online.Strategy (PairBridge.Anchor.Raw X) (PairBridge.Anchor.Aux X)) (b b' : ℕ → Online.Star.Price)
+  (rs : List (Online.Star.Request X)) (prices : ∀ r ∈ rs, ∀ (g : ℕ), Online.Star.bit r = some g → b g = b' g) :
+  PairBridge.Anchor.Env.ordinary G b rs = PairBridge.Anchor.Env.ordinary G b' rs
+PairBridge.Anchor.Env.star_policy {X : Type} (E : PairBridge.Anchor.Env X) :
+  ∃ G,
+    E.UsesStar G ∧
+      E.StarBound G ∧
+        Online.Valid (PairBridge.hit3S E.elig) (fun x => True) E.O (E.policy G) ∧
+          ∀ (rs : List X) (P : ℝ),
+            Phase.Opt E.dist E.O (List.map (PairBridge.hit3S E.elig) rs) P →
+              P ≤ E.B →
+                Online.cost E.dist (E.policy G) rs ≤
+                  137625702401 * (E.B + PairBridge.length E.d (List.filter (fun x => decide (E.A x)) rs))
+PairBridge.Anchor.Env.policy_snoc {X : Type} (E : PairBridge.Anchor.Env X)
+  (G : Online.Strategy (PairBridge.Anchor.Raw X) (PairBridge.Anchor.Aux X)) (rs : List X) (r : X) :
+  E.policy G (rs ++ [r]) = PairBridge.Anchor.Env.move G (E.policy G rs) r (E.run (rs ++ [r]))
+PairBridge.Anchor.Env.comparator {X : Type} (E : PairBridge.Anchor.Env X) {p : ℝ} {rs : List X}
+  (h : Phase.Opt E.dist E.O (List.map (PairBridge.hit3S E.elig) rs) p) (small : p ≤ E.B) :
+  (E.run rs).direct ≤ p ∧
+    ∀ (q : ℝ),
+      Phase.Opt E.auxD E.start (List.map PairBridge.Anchor.hit (E.run rs).stream) q → q ≤ 4 * E.B + 2 * (E.run rs).span
+Online.Star.early_service {X : Type} (g : ℕ) (rs : List (Online.Star.Request X)) (xs : List (X × X))
+  (n : rs.length = xs.length) (gap : ∀ r ∈ rs, Online.Star.bit r = some g) :
+  List.Forall₂ Online.Star.serve rs (Online.Star.withBit (some g) xs)
+Online.Star.gap_timing {X : Type} (dx dy : X → X → ℝ) (b : ℕ → Online.Star.Price) (g : ℕ) (start : X × X)
+  (xs : List (X × X)) (first : X × X) (tail : List (Online.Star.Config X)) :
+  Online.walk (Online.By.dist dx dy (Online.Star.distance b)) (start, none)
+      (Online.Star.withBit none xs ++ (first, some g) :: tail) =
+    Online.walk (Online.By.dist dx dy (Online.Star.distance b)) (start, none)
+      (Online.Star.withBit (some g) xs ++ (first, some g) :: tail)
+Paper.proposition_6_2 {X : Type} [MetricSpace X] (v u : ℝ) (hv : 1 ≤ v) (hu : v ≤ u) (E : X → ServerCover.Label → Prop)
+  (light : ∀ (r : X), E r ServerCover.Label.L) (O : PairBridge.State X) (B : ℝ) (hb : 0 < B) :
+  ∃ A,
+    Online.Valid (PairBridge.hit3S E) (fun x => True) O A ∧
+      ∀ (rs : List X) (cs : List (PairBridge.State X)),
+        List.Forall₂ (PairBridge.hit3S E) rs cs →
+          Online.walk (PairBridge.three (Paper.distance X) 1 v u) O cs ≤ B →
+            ∃ F,
+              Online.FL dist 1 (List.filter (PairBridge.Shared.marked (Paper.distance X) v u E O B) rs) F ∧
+                Online.cost (PairBridge.three (Paper.distance X) 1 v u) A rs ≤ (1 + 8 * 17203212800) * (B + F)
+PairBridge.Shared.light_choice {X : Type} (D : Transfer.Dist X ℝ) (v u : ℝ) (E : X → ServerCover.Label → Prop)
+  (O : PairBridge.State X) (B : ℝ) {rs : List X} {β : ℝ} (hv : 1 ≤ v) (hu : v ≤ u) (bp : 0 < B) (j : ServerCover.Label)
+  (radius : ∀ (r : X), PairBridge.Anchor.active D v u E O B r → E r j → PairBridge.price 1 v u j * D.d (O j) r ≤ 3 * B)
+  {Q A T : Online.Strategy X (PairBridge.State X)}
+  (q :
+    PairBridge.Candidates.splitLive D E O B rs ∧
+      Online.cost (PairBridge.three D 1 v u) Q rs ≤
+        44800 * B + B + PairBridge.length D.d (List.filter (PairBridge.Candidates.near D O B) rs))
+  (a :
+    Online.cost (PairBridge.three D 1 v u) A rs ≤
+      137625702401 * (B + PairBridge.length D.d (List.filter (PairBridge.Shared.marked D v u E O B) rs)))
+  (tp : PairBridge.Shared.PairPay D v u E O ServerCover.Label.L j T) {s z : PairBridge.Pair X}
+  (p :
+    Phase.Path (PairBridge.pairDist D 1 v u ServerCover.Label.L j) s
+      (List.map (PairBridge.hit2S E ServerCover.Label.L j) rs) z β) :
+  PairBridge.Shared.Paid D v u A (fun x => True) rs (137625702401 * (B + β)) ∨
+    PairBridge.Shared.Paid D v u Q (PairBridge.Candidates.splitLive D E O B) rs (137625702401 * (B + β)) ∨
+      PairBridge.Shared.Paid D v u T (PairBridge.Candidates.live E ServerCover.Label.L j) rs (137625702401 * (B + β))
+ServerCover.Travel.SideExact.switch_price {T X I C : Type} [ServerCover.Travel.Cost C]
+  (d : ServerCover.Label → ServerCover.Travel.Metric X C) (p : I → T → ServerCover.Label → X) (ts : List T) (r : T → X)
+  {s : List I} {side : T → ServerCover.Label} {f : I → T → ServerCover.Label} (nd : s.Nodup)
+  (sep : ServerCover.Separated s f) (legal : ServerCover.Legal s f side)
+  (serves : ∀ i ∈ s, ∀ (t : T), p i t (f i t) = r t) (large : ¬ServerCover.SmallSwitches s f) :
+  ∃ a b A,
+    a ≠ b ∧
+      (∀ (t : T), A t = a ∨ A t = b) ∧
+        (∀ (t : T), A t = ServerCover.Label.L ∨ A t = side t) ∧
+          ServerCover.Travel.assigned d ts r A a + ServerCover.Travel.assigned d ts r A b ≤
+            ServerCover.Travel.travel d p s ts
+ServerCover.Travel.SideExact.endpoint_price {T X I C : Type} [ServerCover.Travel.Cost C]
+  (d : ServerCover.Label → ServerCover.Travel.Metric X C) (p : I → T → ServerCover.Label → X) (ts : List T) (r : T → X)
+  {s : List I} {side : T → ServerCover.Label} {f : I → T → ServerCover.Label}
+  (light : ∀ (a : ServerCover.Label) (x y : X), (d ServerCover.Label.L).d x y ≤ (d a).d x y) (n : 5 ≤ s.length)
+  (legal : ServerCover.Legal s f side) (serves : ∀ i ∈ s, ∀ (t : T), p i t (f i t) = r t)
+  (small : ServerCover.SmallSwitches s f) :
+  let A := ServerCover.Travel.SideExact.by_endpoint d p ts r s side;
+  (∀ (t : T), A t = ServerCover.Label.H2 ∨ A t = ServerCover.Label.L) ∧
+    (∀ (t : T), A t = ServerCover.Label.L ∨ A t = side t) ∧
+      ServerCover.Travel.assigned d ts r A ServerCover.Label.H2 ≤
+          ServerCover.Travel.SideExact.coordinate d p s ServerCover.Label.H2 ts ∧
+        ServerCover.Travel.assigned d ts r A ServerCover.Label.L ≤ ServerCover.Travel.travel d p s ts
+PairBridge.splice5_cost {X : Type} (D : Transfer.Dist X ℝ) (w v u : ℝ) (hw : 0 ≤ w) (wv : w ≤ v) (vu : v ≤ u)
+  {eligible : X → ServerCover.Label → Prop} {rs : List X} {F : PairBridge.State X → ℝ} {z : ℕ → PairBridge.State X}
+  {β : ℝ} (light : ∀ (x : X), eligible x ServerCover.Label.L)
+  (unique : ∀ (x : X), ¬(eligible x ServerCover.Label.H2 ∧ eligible x ServerCover.Label.H3))
+  (free : Phase.FreeWork (PairBridge.three D w v u) (List.map (PairBridge.hit3S eligible) rs) F)
+  (ind : Phase.Independent (PairBridge.three D w v u) F z 5) (bench : PairBridge.sideCost D w v u eligible rs β) :
+  β ≤ 2 * Phase.sum (fun i => F (z i)) 5
+Paper.theorem_6_5 {X : Type} [MetricSpace X] (v u : ℝ) (hv : 1 ≤ v) (hu : v ≤ u) (E : X → ServerCover.Label → Prop)
+  (light : ∀ (r : X), E r ServerCover.Label.L)
+  (disjoint : ∀ (r : X), ¬(E r ServerCover.Label.H2 ∧ E r ServerCover.Label.H3)) :
+  Online.Strict (PairBridge.three (Paper.distance X) 1 v u) (PairBridge.hit3S E) (Online.RSS (320 * 137625702401) 5)
+PairBridge.final_ratio : Online.RSS (8 * 4013165482013305800) 21 < 2 ^ 102
+Ratios.exact_ratios :
+  Ratios.num 4 3 = Ratios.rho * Ratios.den 3 ∧
+    Ratios.ct = 48 * Ratios.rho ∧
+      Ratios.num Ratios.ct 3 = Ratios.rt * Ratios.den 3 ∧
+        Ratios.ca = 137625702401 ∧
+          4 * Ratios.rho ≤ Ratios.ca ∧
+            Ratios.cp = 320 * Ratios.ca ∧
+              Ratios.num Ratios.cp 5 = Ratios.rp * Ratios.den 5 ∧
+                24 * Ratios.ca ≤ Ratios.rp ∧
+                  48 * 14 * Ratios.ca ≤ Ratios.co ∧
+                    0 < Ratios.den 21 ∧ Ratios.num Ratios.co 21 < Ratios.upper * Ratios.den 21 ∧ Ratios.upper < 2 ^ 102
